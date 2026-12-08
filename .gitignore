@@ -1,0 +1,11 @@
+node_modules/
+frontend/.next/
+backend/node_modules/
+from-figma/node_modules/
+*.log
+.env
+backend/.env
+frontend/.env
+frontend/.env.local
+.DS_Store
+**/.DS_Store
