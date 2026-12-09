@@ -662,7 +662,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
             style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
           >
-            About Me
+            About Us
           </motion.h2>
           <motion.p
             initial={{ opacity: 0 }}
@@ -671,7 +671,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             transition={{ delay: 0.1 }}
             className="text-center text-slate-400 mb-12"
           >
-            Backend-focused full stack engineer who loves shipping reliable systems
+            We are a team of backend-focused full stack engineers who love shipping reliable systems
           </motion.p>
 
           <motion.div
