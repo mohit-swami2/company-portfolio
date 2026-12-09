@@ -466,39 +466,20 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
-      <motion.div
-        className="fixed pointer-events-none z-0 will-change-transform"
-        style={{
-          width: "600px",
-          height: "600px",
-          background: `radial-gradient(circle, rgba(${theme.primary}, 0.25) 0%, rgba(${theme.secondary}, 0.15) 40%, transparent 70%)`,
-          filter: "blur(80px)",
-          left: cursorPosition.x - 300,
-          top: cursorPosition.y - 300
-        }}
-        animate={{ x: 0, y: 0 }}
-        transition={{ type: "spring", damping: 40, stiffness: 150, mass: 0.5 }}
-      />
-
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 120, damping: 18, mass: 0.85 }}
+    <>
+      {/* Header outside overflow/filter ancestors so backdrop-filter can sample page content */}
+      <header
         className="fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ padding: isScrolled ? "0.75rem 0.75rem 0" : "0" }}
       >
         <nav
-          className="relative mx-auto will-change-[max-width,border-radius,padding,background-color] transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className={`header-glass relative mx-auto transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]${isScrolled ? " is-scrolled" : ""}`}
           style={
             isScrolled
               ? {
                   maxWidth: "64rem",
                   borderRadius: "1.75rem",
                   padding: "0.75rem 1.1rem",
-                  background: "rgba(8, 15, 28, 0.35)",
-                  backdropFilter: "blur(40px) saturate(1.6)",
-                  WebkitBackdropFilter: "blur(40px) saturate(1.6)",
                   border: `1px solid rgba(${theme.secondary}, 0.32)`,
                   boxShadow: `0 18px 50px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08)`
                 }
@@ -506,9 +487,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                   maxWidth: "80rem",
                   borderRadius: "0px",
                   padding: "1.25rem 1.75rem",
-                  background: "rgba(2, 6, 23, 0.28)",
-                  backdropFilter: "blur(22px) saturate(1.25)",
-                  WebkitBackdropFilter: "blur(22px) saturate(1.25)",
                   borderBottom: `1px solid rgba(${theme.primary}, 0.14)`,
                   boxShadow: "none"
                 }
@@ -516,7 +494,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         >
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-x-8 top-0 h-px"
+            className="pointer-events-none absolute inset-x-8 top-0 z-[1] h-px"
             style={{
               background: `linear-gradient(90deg, transparent, rgba(${theme.secondary},0.7), rgba(${theme.accent},0.55), transparent)`
             }}
@@ -524,7 +502,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
           />
 
-          <div className="relative flex items-center justify-between gap-3">
+          <div className="relative z-[1] flex items-center justify-between gap-3">
             <motion.button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -632,7 +610,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             </div>
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden rounded-b-[inherit]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[2px] overflow-hidden rounded-b-[inherit]">
             <div
               className="h-full transition-[width] duration-300 ease-out"
               style={{
@@ -645,59 +623,82 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
 
         <AnimatePresence>
           {isMobileNavOpen ? (
-            <motion.div
-              initial={{ opacity: 0, y: -12, clipPath: "inset(0 0 100% 0)" }}
-              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
-              exit={{ opacity: 0, y: -8, clipPath: "inset(0 0 100% 0)" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden mx-3 mt-2 overflow-hidden rounded-[1.5rem] border sm:mx-5"
-              style={{
-                borderColor: `rgba(${theme.secondary}, 0.28)`,
-                background: "rgba(8, 15, 28, 0.55)",
-                backdropFilter: "blur(28px) saturate(1.4)",
-                WebkitBackdropFilter: "blur(28px) saturate(1.4)",
-                boxShadow: "0 24px 60px rgba(0,0,0,0.45)"
-              }}
-            >
-              <div className="space-y-1 p-3">
-                {navItems.map((item, index) => {
-                  const id = item.toLowerCase();
-                  const isActive = activeSection === id;
-                  return (
-                    <motion.button
-                      key={item}
-                      type="button"
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 * index, type: "spring", stiffness: 280, damping: 22 }}
-                      className="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left text-sm font-medium"
-                      style={{
-                        color: isActive ? "#f8fafc" : "#cbd5e1",
-                        background: isActive
-                          ? `linear-gradient(110deg, rgba(${theme.primary},0.28), rgba(${theme.secondary},0.18))`
-                          : "transparent"
-                      }}
-                      onClick={() => {
-                        setIsMobileNavOpen(false);
-                        smoothScrollTo(id);
-                      }}
-                    >
-                      <span className="flex items-center gap-3">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ background: isActive ? `rgb(${theme.secondary})` : "rgba(148,163,184,0.5)" }}
-                        />
-                        {item}
-                      </span>
-                      <ArrowRight size={14} className={isActive ? "opacity-90" : "opacity-30"} />
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </motion.div>
+            <div className="relative md:hidden mx-3 mt-2 sm:mx-5">
+              <motion.div
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="relative overflow-hidden rounded-[1.5rem] border"
+                style={{
+                  borderColor: `rgba(${theme.secondary}, 0.28)`,
+                  boxShadow: "0 24px 60px rgba(0,0,0,0.45)"
+                }}
+              >
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-0"
+                  style={{
+                    background: "rgba(8, 15, 28, 0.62)",
+                    backdropFilter: "blur(36px) saturate(1.5)",
+                    WebkitBackdropFilter: "blur(36px) saturate(1.5)"
+                  }}
+                />
+                <div className="relative z-[1] space-y-1 p-3">
+                  {navItems.map((item, index) => {
+                    const id = item.toLowerCase();
+                    const isActive = activeSection === id;
+                    return (
+                      <motion.button
+                        key={item}
+                        type="button"
+                        initial={{ opacity: 0, x: -16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.05 * index, type: "spring", stiffness: 280, damping: 22 }}
+                        className="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left text-sm font-medium"
+                        style={{
+                          color: isActive ? "#f8fafc" : "#cbd5e1",
+                          background: isActive
+                            ? `linear-gradient(110deg, rgba(${theme.primary},0.28), rgba(${theme.secondary},0.18))`
+                            : "transparent"
+                        }}
+                        onClick={() => {
+                          setIsMobileNavOpen(false);
+                          smoothScrollTo(id);
+                        }}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ background: isActive ? `rgb(${theme.secondary})` : "rgba(148,163,184,0.5)" }}
+                          />
+                          {item}
+                        </span>
+                        <ArrowRight size={14} className={isActive ? "opacity-90" : "opacity-30"} />
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            </div>
           ) : null}
         </AnimatePresence>
-      </motion.header>
+      </header>
+
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-x-hidden">
+      <motion.div
+        className="fixed pointer-events-none z-0"
+        style={{
+          width: "600px",
+          height: "600px",
+          background: `radial-gradient(circle, rgba(${theme.primary}, 0.25) 0%, rgba(${theme.secondary}, 0.15) 40%, transparent 70%)`,
+          filter: "blur(80px)",
+          left: cursorPosition.x - 300,
+          top: cursorPosition.y - 300
+        }}
+        animate={{ x: 0, y: 0 }}
+        transition={{ type: "spring", damping: 40, stiffness: 150, mass: 0.5 }}
+      />
 
       <section className="relative z-10 min-h-screen w-full overflow-hidden">
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 pt-28 pb-24 lg:grid-cols-12 lg:gap-8 lg:pt-32">
@@ -1494,6 +1495,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
           <div className="mt-8 text-center text-slate-500 text-sm">© 2026 MS Tech</div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }

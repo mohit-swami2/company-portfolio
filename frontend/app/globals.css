@@ -61,3 +61,23 @@
     background: rgba(147, 51, 234, 0.7);
   }
 }
+
+/* Header glass — must not sit under transform/filter/overflow ancestors */
+.header-glass {
+  -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  backdrop-filter: blur(28px) saturate(1.35);
+  background-color: rgba(2, 6, 23, 0.52);
+}
+
+.header-glass.is-scrolled {
+  -webkit-backdrop-filter: blur(48px) saturate(1.75);
+  backdrop-filter: blur(48px) saturate(1.75);
+  background-color: rgba(8, 15, 28, 0.72);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .header-glass,
+  .header-glass.is-scrolled {
+    background-color: rgba(8, 15, 28, 0.94);
+  }
+}
