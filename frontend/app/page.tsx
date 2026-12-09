@@ -71,14 +71,18 @@ type ThemeKey =
   | "graphiteAqua";
 
 function resolveServerApiBase() {
-  const fromEnv = process.env.BACKEND_URL?.trim();
+  const fromEnv = (process.env.NEXT_PUBLIC_BACKEND_URL || process.env.BACKEND_URL)?.trim();
   if (!fromEnv) {
-    throw new Error("BACKEND_URL is required. Set it in frontend environment variables.");
+    throw new Error(
+      "NEXT_PUBLIC_BACKEND_URL is required. Set it in frontend environment variables (must start with NEXT_PUBLIC_)."
+    );
   }
 
   const normalized = fromEnv.replace(/\/+$/, "");
   if (!normalized.endsWith("/api")) {
-    throw new Error("BACKEND_URL must include '/api'. Example: https://your-backend.vercel.app/api");
+    throw new Error(
+      "NEXT_PUBLIC_BACKEND_URL must include '/api'. Example: https://your-backend.vercel.app/api"
+    );
   }
 
   return normalized;

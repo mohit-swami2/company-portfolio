@@ -241,7 +241,7 @@ Routes:
 For a **Next.js** frontend on Vercel, set:
 
 ```env
-BACKEND_URL=https://your-backend-project.vercel.app/api
+NEXT_PUBLIC_BACKEND_URL=https://your-backend-project.vercel.app/api
 ```
 
 Rules:
@@ -254,13 +254,13 @@ Redeploy frontend after setting the variable.
 **Local frontend + production API:**
 
 ```env
-BACKEND_URL=https://your-backend-project.vercel.app/api
+NEXT_PUBLIC_BACKEND_URL=https://your-backend-project.vercel.app/api
 ```
 
 **Local frontend + local API:**
 
 ```env
-BACKEND_URL=http://localhost:5000/api
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000/api
 ```
 
 ---
@@ -319,7 +319,7 @@ For heavy traffic or WebSockets, consider Railway, Render, Fly.io, or AWS ECS �
 | Upload fails | Disk not persistent | Use S3 |
 | `app.listen` EADDRINUSE locally | Port in use | Change `PORT` in `.env` |
 | Works locally, 500 on Vercel | `VERCEL=1` code path / init error | Read **Functions** logs in Vercel dashboard |
-| Frontend “BACKEND_URL required” | Missing frontend env | Set on frontend Vercel project |
+| Frontend “NEXT_PUBLIC_BACKEND_URL required” | Missing frontend env | Set `NEXT_PUBLIC_BACKEND_URL` on frontend Vercel project and redeploy |
 
 **View logs:** Vercel → Project → **Deployments** → select deployment → **Functions** / **Runtime Logs**.
 
@@ -345,7 +345,7 @@ vercel dev
 - [ ] S3 (or cloud storage) configured for uploads
 - [ ] `.env` not committed; `.env.example` documented
 - [ ] Backend deployed; `/api/health` returns OK
-- [ ] Frontend `BACKEND_URL` points to `https://...vercel.app/api`
+- [ ] Frontend `NEXT_PUBLIC_BACKEND_URL` points to `https://...vercel.app/api`
 - [ ] CORS tested from browser (login, CRUD, upload)
 - [ ] Redeploy after any env change
 

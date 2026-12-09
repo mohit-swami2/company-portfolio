@@ -66,7 +66,7 @@ Use two separate Vercel projects:
 Required environment variables:
 
 - Frontend (`frontend` project):
-  - `BACKEND_URL=https://<your-backend-domain>/api`
+  - `NEXT_PUBLIC_BACKEND_URL=https://<your-backend-domain>/api`
 - Backend (`backend` project):
   - `MONGODB_URI=...`
   - `JWT_SECRET=...`
