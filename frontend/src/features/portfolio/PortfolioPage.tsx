@@ -80,6 +80,19 @@ type ThemeKey = keyof typeof themes;
 
 type SkillItem = { name: string; level: number; icon: string; category: string };
 
+type AboutContent = {
+  title: string;
+  bio: string;
+  profileDetails: string;
+};
+
+const defaultAboutContent: AboutContent = {
+  title: "About Me",
+  bio: "I'm a Full Stack Developer with deep expertise in the MERN stack, specializing in building high-performance, scalable applications. My focus is on backend architecture and optimization, ensuring systems can handle massive user loads while maintaining reliability.",
+  profileDetails:
+    "With extensive experience in Node.js, MongoDB, Express, and React, I've architected solutions serving 100k+ users, integrated complex payment systems (Stripe, Paytm, Klarna), and contributed to the open-source ecosystem with NPM packages. I thrive on solving challenging technical problems and delivering production-ready code."
+};
+
 const defaultHeroContent: HeroContent = {
   availabilityText: "Available for new projects",
   headlineLine1: "Backend that scales.",
@@ -112,6 +125,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
   const [isSubmittingQuery, setIsSubmittingQuery] = useState(false);
   const [submitToast, setSubmitToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [heroContent, setHeroContent] = useState<HeroContent>(defaultHeroContent);
+  const [aboutContent, setAboutContent] = useState<AboutContent>(defaultAboutContent);
   const [socialLinks, setSocialLinks] = useState<{ platformName: string; icon: string; url: string }[]>([]);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [resumeLoadError, setResumeLoadError] = useState(false);
@@ -237,8 +251,13 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       return [birlingo, ...otherPublic];
     };
 
-    fetch(`${API_BASE}/projects/public`)
-      .then((r) => r.json())
+    const publicFetch = (path: string) =>
+      fetch(`${API_BASE}${path}`, { cache: "no-store" }).then((r) => {
+        if (!r.ok) throw new Error(`Failed ${path}`);
+        return r.json();
+      });
+
+    publicFetch("/projects/public")
       .then((data) => {
         if (Array.isArray(data)) {
           setProjects(data.length ? buildDisplayProjects(data) : [BIRLINGO_FALLBACK]);
@@ -246,8 +265,8 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       })
       .catch(() => null)
       .finally(() => setIsLoadingProjects(false));
-    fetch(`${API_BASE}/hero/public`)
-      .then((r) => r.json())
+
+    publicFetch("/hero/public")
       .then((data) => {
         if (!data) return;
         setHeroContent({
@@ -275,10 +294,30 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         }
       })
       .catch(() => null);
-    fetch(`${API_BASE}/social-links/public`)
-      .then((r) => r.json())
+
+    publicFetch("/about/public")
+      .then((data) => {
+        if (!data) return;
+        setAboutContent({
+          title: data.title?.trim() || defaultAboutContent.title,
+          bio: data.bio?.trim() || defaultAboutContent.bio,
+          profileDetails: data.profileDetails?.trim() || ""
+        });
+      })
+      .catch(() => null);
+
+    publicFetch("/social-links/public")
       .then((data) => {
         if (Array.isArray(data)) setSocialLinks(data);
+      })
+      .catch(() => null);
+
+    publicFetch("/theme/public")
+      .then((data) => {
+        const themeKey = data?.themeKey;
+        if (typeof themeKey === "string" && themeKey in themes) {
+          setCurrentTheme(themeKey as ThemeKey);
+        }
       })
       .catch(() => null);
 
@@ -662,17 +701,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
             style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
           >
-            About Us
+            {aboutContent.title}
           </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-center text-slate-400 mb-12"
-          >
-            We are a team of backend-focused full stack engineers who love shipping reliable systems
-          </motion.p>
+          <div className="mb-12" />
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -688,25 +719,29 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               style={{ background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.10) 50%, transparent 58%)" }}
               aria-hidden
             />
-            <div className="relative rounded-[calc(1.5rem-1px)] bg-slate-900/80 backdrop-blur-md p-8 md:p-10">
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15 }}
-                className="text-slate-300 leading-relaxed mb-6"
-              >
-                I&apos;m a Full Stack Developer with deep expertise in the MERN stack, specializing in building high-performance, scalable applications. My focus is on backend architecture and optimization, ensuring systems can handle massive user loads while maintaining reliability.
-              </motion.p>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.25 }}
-                className="text-slate-300 leading-relaxed"
-              >
-                With extensive experience in Node.js, MongoDB, Express, and React, I&apos;ve architected solutions serving 100k+ users, integrated complex payment systems (Stripe, Paytm, Klarna), and contributed to the open-source ecosystem with NPM packages. I thrive on solving challenging technical problems and delivering production-ready code.
-              </motion.p>
+            <div className="relative rounded-[calc(1.5rem-1px)] bg-slate-900/80 backdrop-blur-md p-8 md:p-10 space-y-6">
+              {aboutContent.bio ? (
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.15 }}
+                  className="text-slate-300 leading-relaxed whitespace-pre-line"
+                >
+                  {aboutContent.bio}
+                </motion.p>
+              ) : null}
+              {aboutContent.profileDetails ? (
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.25 }}
+                  className="text-slate-300 leading-relaxed whitespace-pre-line"
+                >
+                  {aboutContent.profileDetails}
+                </motion.p>
+              ) : null}
             </div>
           </motion.div>
         </div>
@@ -1189,15 +1224,31 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               <p className="text-slate-400 text-sm">Full Stack Developer</p>
             </div>
             <div className="flex gap-6">
-              <motion.a href="#" whileHover={{ scale: 1.2, rotate: 5 }} transition={{ type: "spring", stiffness: 400, damping: 17 }} className="text-slate-400 hover:text-white transition-colors">
-                <Github size={24} />
-              </motion.a>
-              <motion.a href="#" whileHover={{ scale: 1.2, rotate: 5 }} transition={{ type: "spring", stiffness: 400, damping: 17 }} className="text-slate-400 hover:text-white transition-colors">
-                <Linkedin size={24} />
-              </motion.a>
-              <motion.a href="#" whileHover={{ scale: 1.2, rotate: 5 }} transition={{ type: "spring", stiffness: 400, damping: 17 }} className="text-slate-400 hover:text-white transition-colors">
-                <Mail size={24} />
-              </motion.a>
+              {(socialLinks.length
+                ? socialLinks.filter((s) => ["github", "linkedin", "mail"].includes((s.icon || s.platformName || "").toLowerCase()))
+                : [
+                    { platformName: "GitHub", icon: "github", url: "https://github.com/mohitswami" },
+                    { platformName: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/mohitswami17" },
+                    { platformName: "Email", icon: "mail", url: "mailto:mohitswami244@gmail.com" }
+                  ]
+              ).map((social) => {
+                const key = (social.icon || social.platformName || "").toLowerCase();
+                const Icon = socialIconByName[key] || ExternalLink;
+                return (
+                  <motion.a
+                    key={social.platformName || key}
+                    href={social.url || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ scale: 1.2, rotate: 5 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    className="text-slate-400 hover:text-white transition-colors"
+                    aria-label={social.platformName}
+                  >
+                    <Icon size={24} />
+                  </motion.a>
+                );
+              })}
             </div>
           </div>
           <div className="mt-8 text-center text-slate-500 text-sm">© 2026 MS Tech</div>
