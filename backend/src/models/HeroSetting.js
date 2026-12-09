@@ -33,7 +33,7 @@ const heroSettingSchema = new mongoose.Schema(
     primaryCtaTarget: { type: String, default: "projects" },
     secondaryCtaLabel: { type: String, default: "Let's talk" },
     secondaryCtaTarget: { type: String, default: "contact" },
-    resumeUrl: { type: String, default: "/resume.pdf" },
+    resumeUrl: { type: String, default: "" },
     stats: {
       type: [heroStatSchema],
       default: [

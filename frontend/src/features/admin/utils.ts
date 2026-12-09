@@ -43,7 +43,47 @@ export const emptyProjectForm = () => ({
 
 export const emptySocialForm = () => ({
   platformName: "",
-  icon: "github",
+  icon: "linkedin",
   url: "",
   visible: true
 });
+
+export const emptyDeveloperForm = () => ({
+  name: "",
+  role: "",
+  bio: "",
+  skills: "",
+  experienceInput: "",
+  visible: true,
+  sortOrder: 0,
+  imageFile: null as File | null,
+  existingImageKey: ""
+});
+
+export function formatExperienceInput(
+  experience?: { company: string; title: string; duration?: string; description?: string }[]
+) {
+  if (!Array.isArray(experience) || !experience.length) return "";
+  return experience
+    .map((item) =>
+      [item.company, item.title, item.duration || "", item.description || ""].join(" | ")
+    )
+    .join("\n");
+}
+
+export function parseExperienceInput(raw: string) {
+  return raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [company, title, duration, ...rest] = line.split("|").map((part) => part.trim());
+      return {
+        company: company || "",
+        title: title || "",
+        duration: duration || "",
+        description: rest.join(" | ").trim()
+      };
+    })
+    .filter((item) => item.company && item.title);
+}

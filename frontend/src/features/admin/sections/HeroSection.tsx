@@ -59,11 +59,6 @@ export function HeroSection() {
           onChange={(e) => setHero({ ...hero, secondaryCtaTarget: e.target.value })}
         />
       </div>
-      <AdminInput
-        placeholder="Resume PDF path (e.g. /resume.pdf)"
-        value={hero.resumeUrl}
-        onChange={(e) => setHero({ ...hero, resumeUrl: e.target.value })}
-      />
       <AdminTextarea
         rows={4}
         placeholder="Stats — one per line: value|label (e.g. 100k+|Users served)"
@@ -138,7 +133,7 @@ export function HeroSection() {
                     primaryCtaTarget: hero.primaryCtaTarget,
                     secondaryCtaLabel: hero.secondaryCtaLabel,
                     secondaryCtaTarget: hero.secondaryCtaTarget,
-                    resumeUrl: hero.resumeUrl,
+                    resumeUrl: "",
                     stats,
                     techMarquee,
                     skills

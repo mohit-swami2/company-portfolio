@@ -30,8 +30,7 @@ export function ProjectsSection() {
     loadAll,
     token,
     isPending,
-    toggleProjectVisibility,
-    toast
+    toggleProjectVisibility
   } = useAdmin();
 
   return (
@@ -68,12 +67,12 @@ export function ProjectsSection() {
           </div>
           <div className="grid md:grid-cols-2 gap-3">
             <AdminInput
-              placeholder="Project name (e.g. Birlingo)"
+              placeholder="Project name"
               value={projectForm.name}
               onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })}
             />
             <AdminInput
-              placeholder="URL slug (e.g. birlingo-edtech)"
+              placeholder="URL slug (e.g. my-app)"
               value={projectForm.slug}
               onChange={(e) => setProjectForm({ ...projectForm, slug: e.target.value })}
             />
@@ -200,7 +199,6 @@ export function ProjectsSection() {
                 toggleProjectVisibility={toggleProjectVisibility}
                 startEditProject={startEditProject}
                 resetProjectForm={resetProjectForm}
-                toast={toast}
               />
             ))}
           </div>
@@ -219,8 +217,7 @@ function ProjectListItem({
   token,
   toggleProjectVisibility,
   startEditProject,
-  resetProjectForm,
-  toast
+  resetProjectForm
 }: {
   project: ProjectRecord;
   editingProjectId: string | null;
@@ -231,7 +228,6 @@ function ProjectListItem({
   toggleProjectVisibility: (project: ProjectRecord) => Promise<void>;
   startEditProject: (project: ProjectRecord) => void;
   resetProjectForm: () => void;
-  toast: (type: "success" | "error", text: string) => void;
 }) {
   const images = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
   const [imgIndex, setImgIndex] = useState(0);
@@ -305,7 +301,7 @@ function ProjectListItem({
               <p className="text-xs text-slate-500 font-mono">/{p.slug}</p>
             </div>
             <div className="flex flex-wrap gap-1.5 justify-end">
-              {p.slug === "birlingo" || p.featured ? <AdminBadge tone="featured">Featured</AdminBadge> : null}
+              {p.featured ? <AdminBadge tone="featured">Featured</AdminBadge> : null}
               <AdminBadge tone={p.visible !== false ? "success" : "muted"}>{p.visible !== false ? "Public" : "Hidden"}</AdminBadge>
             </div>
           </div>
@@ -352,10 +348,6 @@ function ProjectListItem({
               className="text-sm"
               disabled={isPending(`project.delete.${p._id}`)}
               onClick={() => {
-                if (p.slug === "birlingo" || p.featured) {
-                  toast("error", "Birlingo is the featured project and cannot be deleted.");
-                  return;
-                }
                 if (!window.confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
                 runAction(
                   `project.delete.${p._id}`,

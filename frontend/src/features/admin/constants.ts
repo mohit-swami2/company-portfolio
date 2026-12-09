@@ -39,6 +39,7 @@ export const THEME_PRESETS = [
 export const NAV_ITEMS: { id: AdminTab; label: string; icon: string }[] = [
   { id: "dashboard", label: "Dashboard", icon: "▣" },
   { id: "projects", label: "Projects", icon: "◫" },
+  { id: "developers", label: "Developers", icon: "♟" },
   { id: "about", label: "About", icon: "◎" },
   { id: "social", label: "Social", icon: "◇" },
   { id: "queries", label: "Queries", icon: "✉" },

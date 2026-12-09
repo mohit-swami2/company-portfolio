@@ -3,14 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 import { THEME_PRESETS } from "../constants";
-import type { AdminTab, ProjectRecord, QueryRecord, SocialRecord, ToastItem, ToastType } from "../types";
+import type {
+  AdminTab,
+  DeveloperRecord,
+  ProjectRecord,
+  QueryRecord,
+  SocialRecord,
+  ToastItem,
+  ToastType
+} from "../types";
 import {
   daysSince,
+  emptyDeveloperForm,
   emptyProjectForm,
   emptySocialForm,
+  formatExperienceInput,
   isPendingQuery,
   isStalePendingQuery,
-  matchesSearch
+  matchesSearch,
+  parseExperienceInput
 } from "../utils";
 import "../charts";
 
@@ -24,7 +35,6 @@ const defaultHero = () => ({
   primaryCtaTarget: "projects",
   secondaryCtaLabel: "Let's talk",
   secondaryCtaTarget: "contact",
-  resumeUrl: "/resume.pdf",
   statsInput: "100k+|Users served\n5+|Years building\n20+|Projects shipped",
   techMarqueeInput: "Node.js, React, React Native, Flutter, MongoDB, Express, TypeScript, AWS, Docker, PostgreSQL, Next.js, GraphQL",
   skillsInput:
@@ -37,10 +47,13 @@ export function useAdminPage() {
   const [token, setToken] = useState("");
   const [tab, setTab] = useState<AdminTab>("dashboard");
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [editingDeveloperId, setEditingDeveloperId] = useState<string | null>(null);
   const [editingSocialId, setEditingSocialId] = useState<string | null>(null);
   const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
   const [projectSearch, setProjectSearch] = useState("");
   const [projectStatusFilter, setProjectStatusFilter] = useState<string>("all");
+  const [developerSearch, setDeveloperSearch] = useState("");
+  const [developerStatusFilter, setDeveloperStatusFilter] = useState<string>("all");
   const [socialSearch, setSocialSearch] = useState("");
   const [socialStatusFilter, setSocialStatusFilter] = useState<string>("all");
   const [querySearch, setQuerySearch] = useState("");
@@ -53,6 +66,7 @@ export function useAdminPage() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
+  const [developers, setDevelopers] = useState<DeveloperRecord[]>([]);
   const [socials, setSocials] = useState<SocialRecord[]>([]);
   const [queries, setQueries] = useState<QueryRecord[]>([]);
   const [about, setAbout] = useState({ title: "About Me", bio: "", profileDetails: "" });
@@ -60,6 +74,7 @@ export function useAdminPage() {
   const [hero, setHero] = useState(defaultHero());
   const [analytics, setAnalytics] = useState({ uniqueVisitors: 0, averageSessionDurationSeconds: 0 });
   const [projectForm, setProjectForm] = useState(emptyProjectForm);
+  const [developerForm, setDeveloperForm] = useState(emptyDeveloperForm);
   const [socialForm, setSocialForm] = useState(emptySocialForm);
 
   const dismissToast = (id: string) => {
@@ -112,8 +127,9 @@ export function useAdminPage() {
   };
 
   const loadAll = async (authToken: string) => {
-    const [p, s, q, a, t, h, m] = await Promise.all([
+    const [p, d, s, q, a, t, h, m] = await Promise.all([
       apiFetch("/projects", {}, authToken),
+      apiFetch("/developers", {}, authToken),
       apiFetch("/social-links", {}, authToken),
       apiFetch("/queries", {}, authToken),
       apiFetch("/about", {}, authToken),
@@ -122,6 +138,7 @@ export function useAdminPage() {
       apiFetch("/analytics/summary", {}, authToken)
     ]);
     setProjects(p);
+    setDevelopers(d);
     setSocials(s);
     setQueries(q);
     setAbout(a);
@@ -135,7 +152,6 @@ export function useAdminPage() {
       primaryCtaTarget: h.primaryCtaTarget || "projects",
       secondaryCtaLabel: h.secondaryCtaLabel || "Let's talk",
       secondaryCtaTarget: h.secondaryCtaTarget || "contact",
-      resumeUrl: h.resumeUrl || "/resume.pdf",
       statsInput: Array.isArray(h.stats) ? h.stats.map((item: { value: string; label: string }) => `${item.value}|${item.label}`).join("\n") : "",
       techMarqueeInput: Array.isArray(h.techMarquee) ? h.techMarquee.join(", ") : "",
       skillsInput:
@@ -155,9 +171,11 @@ export function useAdminPage() {
     sessionStorage.removeItem("admin-token");
     setToken("");
     setEditingProjectId(null);
+    setEditingDeveloperId(null);
     setEditingSocialId(null);
     setExpandedQueryId(null);
     setProjectForm(emptyProjectForm());
+    setDeveloperForm(emptyDeveloperForm());
     setSocialForm(emptySocialForm());
   };
 
@@ -233,6 +251,54 @@ export function useAdminPage() {
     return fd;
   };
 
+  const toggleDeveloperVisibility = async (developer: DeveloperRecord) => {
+    const fd = new FormData();
+    fd.append("name", developer.name);
+    fd.append("role", developer.role);
+    fd.append("bio", developer.bio || "");
+    fd.append("skills", (developer.skills || []).join(", "));
+    fd.append("experience", JSON.stringify(developer.experience || []));
+    fd.append("visible", String(developer.visible === false));
+    fd.append("sortOrder", String(developer.sortOrder || 0));
+    fd.append("existingImage", developer.imageKey || "");
+    await apiFetch(`/developers/${developer._id}`, { method: "PUT", body: fd }, token);
+  };
+
+  const resetDeveloperForm = () => {
+    setEditingDeveloperId(null);
+    setDeveloperForm(emptyDeveloperForm());
+  };
+
+  const startEditDeveloper = (developer: DeveloperRecord) => {
+    setEditingDeveloperId(developer._id);
+    setDeveloperForm({
+      name: developer.name,
+      role: developer.role,
+      bio: developer.bio || "",
+      skills: Array.isArray(developer.skills) ? developer.skills.join(", ") : "",
+      experienceInput: formatExperienceInput(developer.experience),
+      visible: developer.visible !== false,
+      sortOrder: developer.sortOrder || 0,
+      imageFile: null,
+      existingImageKey: developer.imageKey || ""
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const buildDeveloperFormData = () => {
+    const fd = new FormData();
+    fd.append("name", developerForm.name);
+    fd.append("role", developerForm.role);
+    fd.append("bio", developerForm.bio);
+    fd.append("skills", developerForm.skills);
+    fd.append("experience", JSON.stringify(parseExperienceInput(developerForm.experienceInput)));
+    fd.append("visible", String(developerForm.visible));
+    fd.append("sortOrder", String(developerForm.sortOrder || 0));
+    fd.append("existingImage", developerForm.existingImageKey || "");
+    if (developerForm.imageFile) fd.append("image", developerForm.imageFile);
+    return fd;
+  };
+
   useEffect(() => {
     const saved = sessionStorage.getItem("admin-token");
     if (saved) setToken(saved);
@@ -263,6 +329,14 @@ export function useAdminPage() {
       return matchesSearch(projectSearch, p.name, p.slug, p.shortDescription, p.techStack?.join(" "));
     });
   }, [projects, projectSearch, projectStatusFilter]);
+
+  const filteredDevelopers = useMemo(() => {
+    return developers.filter((d) => {
+      if (developerStatusFilter === "public" && d.visible === false) return false;
+      if (developerStatusFilter === "hidden" && d.visible !== false) return false;
+      return matchesSearch(developerSearch, d.name, d.role, d.bio, d.skills?.join(" "));
+    });
+  }, [developers, developerSearch, developerStatusFilter]);
 
   const filteredSocials = useMemo(() => {
     return socials.filter((s) => {
@@ -431,6 +505,8 @@ export function useAdminPage() {
     setTab,
     editingProjectId,
     setEditingProjectId,
+    editingDeveloperId,
+    setEditingDeveloperId,
     editingSocialId,
     setEditingSocialId,
     expandedQueryId,
@@ -439,6 +515,10 @@ export function useAdminPage() {
     setProjectSearch,
     projectStatusFilter,
     setProjectStatusFilter,
+    developerSearch,
+    setDeveloperSearch,
+    developerStatusFilter,
+    setDeveloperStatusFilter,
     socialSearch,
     setSocialSearch,
     socialStatusFilter,
@@ -458,6 +538,7 @@ export function useAdminPage() {
     toasts,
     dismissToast,
     projects,
+    developers,
     socials,
     queries,
     about,
@@ -469,6 +550,8 @@ export function useAdminPage() {
     analytics,
     projectForm,
     setProjectForm,
+    developerForm,
+    setDeveloperForm,
     socialForm,
     setSocialForm,
     toast,
@@ -482,7 +565,12 @@ export function useAdminPage() {
     resetProjectForm,
     startEditProject,
     buildProjectFormData,
+    toggleDeveloperVisibility,
+    resetDeveloperForm,
+    startEditDeveloper,
+    buildDeveloperFormData,
     filteredProjects,
+    filteredDevelopers,
     filteredSocials,
     filteredQueries,
     filteredThemePresets,

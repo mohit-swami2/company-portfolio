@@ -91,7 +91,7 @@ export const heroSchema = Joi.object({
   primaryCtaTarget: Joi.string().required(),
   secondaryCtaLabel: Joi.string().required(),
   secondaryCtaTarget: Joi.string().required(),
-  resumeUrl: Joi.string().required(),
+  resumeUrl: Joi.string().allow("").optional(),
   stats: Joi.array()
     .items(
       Joi.object({
@@ -112,4 +112,24 @@ export const heroSchema = Joi.object({
       })
     )
     .optional()
+});
+
+export const developerSchema = Joi.object({
+  name: Joi.string().required(),
+  role: Joi.string().required(),
+  bio: Joi.string().allow("").default(""),
+  skills: Joi.array().items(Joi.string()).default([]),
+  experience: Joi.array()
+    .items(
+      Joi.object({
+        company: Joi.string().required(),
+        title: Joi.string().required(),
+        duration: Joi.string().allow("").default(""),
+        description: Joi.string().allow("").default("")
+      })
+    )
+    .default([]),
+  visible: Joi.boolean().optional(),
+  sortOrder: Joi.number().optional(),
+  existingImage: Joi.string().allow("").optional()
 });

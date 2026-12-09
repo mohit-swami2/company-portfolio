@@ -95,9 +95,6 @@ export async function updateProject(req, res) {
 export async function deleteProject(req, res) {
   const item = await Project.findById(req.params.id);
   if (!item) return res.status(404).json({ message: "Not found" });
-  if (item.slug === "birlingo" || item.featured) {
-    return res.status(400).json({ message: "The featured Birlingo project cannot be deleted." });
-  }
   await Project.findByIdAndDelete(req.params.id);
   return res.json({ ok: true });
 }

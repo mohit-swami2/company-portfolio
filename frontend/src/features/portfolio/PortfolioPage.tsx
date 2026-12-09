@@ -20,8 +20,7 @@ import {
   Sparkles,
   Phone,
   CheckCircle2,
-  AlertCircle,
-  Menu
+  AlertCircle
 } from "lucide-react";
 import { useState, useEffect, useMemo, type FormEvent } from "react";
 import { API_BASE } from "@/lib/api";
@@ -71,9 +70,18 @@ type HeroContent = {
   primaryCtaTarget: string;
   secondaryCtaLabel: string;
   secondaryCtaTarget: string;
-  resumeUrl: string;
   stats: { value: string; label: string }[];
   techMarquee: string[];
+};
+
+type DeveloperProfile = {
+  _id?: string;
+  name: string;
+  role: string;
+  bio?: string;
+  skills?: string[];
+  experience?: { company: string; title: string; duration?: string; description?: string }[];
+  image?: string;
 };
 
 type ThemeKey = keyof typeof themes;
@@ -103,7 +111,6 @@ const defaultHeroContent: HeroContent = {
   primaryCtaTarget: "projects",
   secondaryCtaLabel: "Let's talk",
   secondaryCtaTarget: "contact",
-  resumeUrl: "/resume.pdf",
   stats: [
     { value: "100k+", label: "Users served" },
     { value: "5+", label: "Years building" },
@@ -127,9 +134,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
   const [heroContent, setHeroContent] = useState<HeroContent>(defaultHeroContent);
   const [aboutContent, setAboutContent] = useState<AboutContent>(defaultAboutContent);
   const [socialLinks, setSocialLinks] = useState<{ platformName: string; icon: string; url: string }[]>([]);
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [resumeLoadError, setResumeLoadError] = useState(false);
+  const [developers, setDevelopers] = useState<DeveloperProfile[]>([]);
   const [isLoadingProjects, setIsLoadingProjects] = useState(true);
+  const [isLoadingDevelopers, setIsLoadingDevelopers] = useState(true);
   const [skills, setSkills] = useState<SkillItem[]>([
     { name: "Node.js", level: 95, icon: "server", category: "main" },
     { name: "React", level: 90, icon: "code", category: "main" },
@@ -143,15 +150,39 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     { name: "Docker", level: 82, icon: "database", category: "side" }
   ]);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("about");
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
+  const navItems = ["About", "Skills", "Projects", "Developers", "Contact"] as const;
   const theme = themes[currentTheme];
+  const highlightedNav = hoveredNav || activeSection;
 
   useEffect(() => {
     window.localStorage.setItem("lp_theme_key", currentTheme);
   }, [currentTheme]);
 
   useEffect(() => {
-    const isModalOpen = selectedProject !== null || isResumeOpen;
+    const sectionIds = navItems.map((item) => item.toLowerCase());
+    const observers: IntersectionObserver[] = [];
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveSection(id);
+        },
+        { rootMargin: "-35% 0px -50% 0px", threshold: 0.1 }
+      );
+      observer.observe(el);
+      observers.push(observer);
+    });
+
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, []);
+
+  useEffect(() => {
+    const isModalOpen = selectedProject !== null;
     const { body } = document;
     if (isModalOpen) {
       const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
@@ -165,7 +196,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       body.style.overflow = "";
       body.style.paddingRight = "";
     };
-  }, [selectedProject, isResumeOpen]);
+  }, [selectedProject]);
 
   useEffect(() => {
     let frame = 0;
@@ -225,12 +256,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       return img;
     };
 
-    const isBirlingoProject = (project: { slug?: string; title?: string; name?: string }) => {
-      const slug = String(project.slug || "").toLowerCase();
-      const title = String(project.title || project.name || "").toLowerCase();
-      return slug === "birlingo" || slug.includes("birlingo") || title === "birlingo";
-    };
-
     const normalizeApiProject = (project: any) => ({
       slug: project.slug || "",
       title: project.name || project.title || "Untitled Project",
@@ -243,14 +268,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
           : ["https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop"]
     });
 
-    const buildDisplayProjects = (apiProjects: any[]) => {
-      const normalized = apiProjects.map(normalizeApiProject);
-      const birlingoFromApi = normalized.find(isBirlingoProject);
-      const otherPublic = normalized.filter((p) => !isBirlingoProject(p));
-      const birlingo = birlingoFromApi || BIRLINGO_FALLBACK;
-      return [birlingo, ...otherPublic];
-    };
-
     const publicFetch = (path: string) =>
       fetch(`${API_BASE}${path}`, { cache: "no-store" }).then((r) => {
         if (!r.ok) throw new Error(`Failed ${path}`);
@@ -260,11 +277,18 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     publicFetch("/projects/public")
       .then((data) => {
         if (Array.isArray(data)) {
-          setProjects(data.length ? buildDisplayProjects(data) : [BIRLINGO_FALLBACK]);
+          setProjects(data.map(normalizeApiProject));
         }
       })
       .catch(() => null)
       .finally(() => setIsLoadingProjects(false));
+
+    publicFetch("/developers/public")
+      .then((data) => {
+        if (Array.isArray(data)) setDevelopers(data);
+      })
+      .catch(() => null)
+      .finally(() => setIsLoadingDevelopers(false));
 
     publicFetch("/hero/public")
       .then((data) => {
@@ -278,7 +302,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
           primaryCtaTarget: data.primaryCtaTarget || defaultHeroContent.primaryCtaTarget,
           secondaryCtaLabel: data.secondaryCtaLabel || defaultHeroContent.secondaryCtaLabel,
           secondaryCtaTarget: data.secondaryCtaTarget || defaultHeroContent.secondaryCtaTarget,
-          resumeUrl: data.resumeUrl || defaultHeroContent.resumeUrl,
           stats: Array.isArray(data.stats) && data.stats.length ? data.stats : defaultHeroContent.stats,
           techMarquee: Array.isArray(data.techMarquee) && data.techMarquee.length ? data.techMarquee : defaultHeroContent.techMarquee
         });
@@ -308,7 +331,14 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
 
     publicFetch("/social-links/public")
       .then((data) => {
-        if (Array.isArray(data)) setSocialLinks(data);
+        if (Array.isArray(data)) {
+          setSocialLinks(
+            data.filter((s: { icon?: string; platformName?: string }) => {
+              const key = (s.icon || s.platformName || "").toLowerCase();
+              return key !== "github";
+            })
+          );
+        }
       })
       .catch(() => null);
 
@@ -338,11 +368,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     () =>
       Array.from({ length: 10 }, (_, i) => ({
         id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: Math.random() * 3 + 2,
-        duration: Math.random() * 10 + 10,
-        delay: Math.random() * 5
+        x: ((i * 37) % 100) + (i % 3),
+        y: ((i * 53) % 100) + (i % 5),
+        size: 2 + (i % 4),
+        duration: 10 + (i % 6) * 2,
+        delay: (i % 5) * 0.8
       })),
     []
   );
@@ -391,18 +421,43 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     zap: Zap
   };
 
-  const BIRLINGO_FALLBACK = {
-    slug: "birlingo",
-    title: "Birlingo",
-    description:
-      "Birlingo is a full-stack EdTech platform designed to bridge the language gap for children through interactive, parent-guided learning journeys. The platform seamlessly integrates comprehensive course modules, real-time progress tracking, and secure payment gateway integration (Stripe & Paytm) to deliver an engaging educational experience.",
-    briefDescription:
-      "EdTech platform for children's language learning with interactive modules and parent-guided journeys. Full stack developer with backend expertise — scalable AWS architecture and end-to-end DevOps.",
-    tech: ["Node.js", "Angular", "MongoDB", "Stripe", "AWS", "nginx", "Cloudflare"],
-    images: ["/uploads/Birlingo-home-screen.png", "/uploads/Birlingo-lesson-family.png"]
-  };
+  const [projects, setProjects] = useState<
+    {
+      slug: string;
+      title: string;
+      description: string;
+      briefDescription: string;
+      tech: string[];
+      images: string[];
+    }[]
+  >([]);
 
-  const [projects, setProjects] = useState([BIRLINGO_FALLBACK]);
+  const contactSocials = useMemo(() => {
+    const fallback = [
+      { platformName: "Email", icon: "mail", url: "mailto:mohitswami244@gmail.com" },
+      { platformName: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/mohitswami17" },
+      { platformName: "Phone", icon: "phone", url: "tel:+919910357662" }
+    ];
+    const source = socialLinks.length ? socialLinks : fallback;
+    return source.filter((s) => {
+      const key = (s.icon || s.platformName || "").toLowerCase();
+      return key !== "github";
+    });
+  }, [socialLinks]);
+
+  const footerSocials = useMemo(() => {
+    const fallback = [
+      { platformName: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/mohitswami17" },
+      { platformName: "Email", icon: "mail", url: "mailto:mohitswami244@gmail.com" }
+    ];
+    const source = socialLinks.length
+      ? socialLinks.filter((s) => ["linkedin", "mail"].includes((s.icon || s.platformName || "").toLowerCase()))
+      : fallback;
+    return source.filter((s) => {
+      const key = (s.icon || s.platformName || "").toLowerCase();
+      return key !== "github";
+    });
+  }, [socialLinks]);
 
   const achievements = [
     { icon: Award, text: "Published reusable error monitoring package on NPM" },
@@ -426,90 +481,219 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         transition={{ type: "spring", damping: 40, stiffness: 150, mass: 0.5 }}
       />
 
-      <motion.div
-        className="fixed top-0 left-0 z-[60] h-0.5"
-        style={{ width: `${scrollProgress}%`, background: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
-      />
-
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
+        initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${isScrolled ? "px-3 pt-3 sm:px-6" : "px-0 pt-0"}`}
+        transition={{ type: "spring", stiffness: 120, damping: 18, mass: 0.85 }}
+        className="fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ padding: isScrolled ? "0.75rem 0.75rem 0" : "0" }}
       >
         <nav
-          className={`mx-auto flex items-center justify-between transition-all duration-300 ${
-            isScrolled
-              ? "max-w-5xl rounded-2xl border px-5 py-3 shadow-2xl"
-              : "max-w-7xl border border-transparent px-6 py-6"
-          }`}
+          className="relative mx-auto will-change-[max-width,border-radius,padding,background-color] transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={
             isScrolled
               ? {
-                  background: "rgba(15, 23, 42, 0.55)",
-                  backdropFilter: "blur(16px)",
-                  WebkitBackdropFilter: "blur(16px)",
-                  borderColor: `rgba(${theme.primary}, 0.35)`,
-                  boxShadow: `0 8px 32px rgba(${theme.primary}, 0.18)`
+                  maxWidth: "64rem",
+                  borderRadius: "1.75rem",
+                  padding: "0.75rem 1.1rem",
+                  background: "rgba(8, 15, 28, 0.35)",
+                  backdropFilter: "blur(40px) saturate(1.6)",
+                  WebkitBackdropFilter: "blur(40px) saturate(1.6)",
+                  border: `1px solid rgba(${theme.secondary}, 0.32)`,
+                  boxShadow: `0 18px 50px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08)`
                 }
-              : undefined
+              : {
+                  maxWidth: "80rem",
+                  borderRadius: "0px",
+                  padding: "1.25rem 1.75rem",
+                  background: "rgba(2, 6, 23, 0.28)",
+                  backdropFilter: "blur(22px) saturate(1.25)",
+                  WebkitBackdropFilter: "blur(22px) saturate(1.25)",
+                  borderBottom: `1px solid rgba(${theme.primary}, 0.14)`,
+                  boxShadow: "none"
+                }
           }
         >
-          <motion.div whileHover={{ scale: 1.03 }} className="flex items-center gap-2 text-lg font-bold min-w-0">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-lg" style={{ backgroundImage: `linear-gradient(135deg, rgb(${theme.primary}), rgb(${theme.secondary}))` }}>
-              MS
-            </span>
-            <span className="truncate text-slate-100">MS Tech</span>
-          </motion.div>
-          <div className="hidden items-center gap-8 text-sm text-slate-400 md:flex">
-            {["About", "Skills", "Projects", "Contact"].map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="transition-colors hover:text-slate-100">
-                {item}
-              </a>
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setResumeLoadError(false);
-                setIsResumeOpen(true);
-              }}
-              className="rounded-full border bg-slate-900/60 px-3 py-2 text-xs sm:px-4 sm:text-sm text-slate-200 backdrop-blur transition hover:bg-slate-800/70"
-              style={{ borderColor: `rgba(${theme.primary}, 0.55)` }}
-            >
-              Resume
-            </button>
-            <button
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-8 top-0 h-px"
+            style={{
+              background: `linear-gradient(90deg, transparent, rgba(${theme.secondary},0.7), rgba(${theme.accent},0.55), transparent)`
+            }}
+            animate={{ opacity: isScrolled ? 1 : 0.35, scaleX: [0.85, 1, 0.85] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          />
+
+          <div className="relative flex items-center justify-between gap-3">
+            <motion.button
               type="button"
-              className="md:hidden grid h-10 w-10 place-items-center rounded-xl border border-slate-700 bg-slate-900/60 text-slate-200"
-              aria-label={isMobileNavOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isMobileNavOpen}
-              onClick={() => setIsMobileNavOpen((open) => !open)}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="group flex min-w-0 items-center gap-3"
+              whileHover={{ x: 2 }}
+              whileTap={{ scale: 0.98 }}
             >
-              {isMobileNavOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
+              <span className="relative grid h-11 w-11 shrink-0 place-items-center">
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-0 rounded-[0.9rem]"
+                  style={{
+                    background: `conic-gradient(from 120deg, rgb(${theme.primary}), rgb(${theme.secondary}), rgb(${theme.accent}), rgb(${theme.primary}))`
+                  }}
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+                />
+                <span className="absolute inset-[2px] rounded-[0.8rem] bg-slate-950" />
+                <span
+                  className="relative z-[1] text-[11px] font-black tracking-[0.18em] text-white"
+                  style={{ textShadow: `0 0 18px rgba(${theme.secondary}, 0.55)` }}
+                >
+                  MS
+                </span>
+                <motion.span
+                  aria-hidden
+                  className="absolute -right-1 -top-1 h-2 w-2 rounded-full"
+                  style={{ background: `rgb(${theme.secondary})` }}
+                  animate={{ scale: [1, 1.35, 1], opacity: [0.7, 1, 0.7] }}
+                  transition={{ duration: 1.8, repeat: Infinity }}
+                />
+              </span>
+              <span className="min-w-0 text-left leading-tight">
+                <span className="block truncate text-sm font-semibold tracking-wide text-slate-50 sm:text-base">MS Tech</span>
+                <span className="hidden text-[10px] uppercase tracking-[0.28em] text-slate-500 sm:block">
+                  Build · Ship · Scale
+                </span>
+              </span>
+            </motion.button>
+
+            <div
+              className="relative hidden items-center gap-1 rounded-full border px-1.5 py-1 md:flex"
+              style={{
+                borderColor: `rgba(${theme.primary}, 0.22)`,
+                background: "rgba(15, 23, 42, 0.45)"
+              }}
+              onMouseLeave={() => setHoveredNav(null)}
+            >
+              {navItems.map((item) => {
+                const id = item.toLowerCase();
+                const isActive = highlightedNav === id;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onMouseEnter={() => setHoveredNav(id)}
+                    onClick={() => smoothScrollTo(id)}
+                    className="relative z-[1] px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-sm"
+                    style={{ color: isActive ? "#f8fafc" : "#94a3b8" }}
+                  >
+                    {isActive ? (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        className="absolute inset-0 -z-10 rounded-full"
+                        style={{
+                          background: `linear-gradient(120deg, rgba(${theme.primary},0.35), rgba(${theme.secondary},0.28))`,
+                          boxShadow: `inset 0 0 0 1px rgba(${theme.secondary},0.35)`
+                        }}
+                        transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                      />
+                    ) : null}
+                    <span className="relative">{item}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="relative grid h-10 w-10 place-items-center md:hidden"
+                aria-label={isMobileNavOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileNavOpen}
+                onClick={() => setIsMobileNavOpen((open) => !open)}
+              >
+                <span
+                  className="absolute inset-0 rounded-xl border"
+                  style={{ borderColor: `rgba(${theme.secondary}, 0.35)`, background: "rgba(15,23,42,0.65)" }}
+                />
+                <span className="relative flex h-3.5 w-5 flex-col justify-between">
+                  <motion.span
+                    className="block h-0.5 origin-center rounded-full bg-slate-100"
+                    animate={isMobileNavOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
+                  />
+                  <motion.span
+                    className="block h-0.5 rounded-full bg-slate-100"
+                    animate={isMobileNavOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  />
+                  <motion.span
+                    className="block h-0.5 origin-center rounded-full bg-slate-100"
+                    animate={isMobileNavOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
+                  />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden rounded-b-[inherit]">
+            <div
+              className="h-full transition-[width] duration-300 ease-out"
+              style={{
+                width: `${Math.max(scrollProgress, 2)}%`,
+                background: `linear-gradient(90deg, rgb(${theme.primary}), rgb(${theme.secondary}), rgb(${theme.accent}))`
+              }}
+            />
           </div>
         </nav>
+
         <AnimatePresence>
           {isMobileNavOpen ? (
             <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="md:hidden mx-3 mt-2 rounded-2xl border border-slate-700/80 bg-slate-950/95 p-3 shadow-2xl backdrop-blur-xl sm:mx-6"
+              initial={{ opacity: 0, y: -12, clipPath: "inset(0 0 100% 0)" }}
+              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
+              exit={{ opacity: 0, y: -8, clipPath: "inset(0 0 100% 0)" }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden mx-3 mt-2 overflow-hidden rounded-[1.5rem] border sm:mx-5"
+              style={{
+                borderColor: `rgba(${theme.secondary}, 0.28)`,
+                background: "rgba(8, 15, 28, 0.55)",
+                backdropFilter: "blur(28px) saturate(1.4)",
+                WebkitBackdropFilter: "blur(28px) saturate(1.4)",
+                boxShadow: "0 24px 60px rgba(0,0,0,0.45)"
+              }}
             >
-              {["About", "Skills", "Projects", "Contact"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="block w-full rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-slate-800/70"
-                  onClick={() => {
-                    setIsMobileNavOpen(false);
-                    smoothScrollTo(item.toLowerCase());
-                  }}
-                >
-                  {item}
-                </button>
-              ))}
+              <div className="space-y-1 p-3">
+                {navItems.map((item, index) => {
+                  const id = item.toLowerCase();
+                  const isActive = activeSection === id;
+                  return (
+                    <motion.button
+                      key={item}
+                      type="button"
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.05 * index, type: "spring", stiffness: 280, damping: 22 }}
+                      className="flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left text-sm font-medium"
+                      style={{
+                        color: isActive ? "#f8fafc" : "#cbd5e1",
+                        background: isActive
+                          ? `linear-gradient(110deg, rgba(${theme.primary},0.28), rgba(${theme.secondary},0.18))`
+                          : "transparent"
+                      }}
+                      onClick={() => {
+                        setIsMobileNavOpen(false);
+                        smoothScrollTo(id);
+                      }}
+                    >
+                      <span className="flex items-center gap-3">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ background: isActive ? `rgb(${theme.secondary})` : "rgba(148,163,184,0.5)" }}
+                        />
+                        {item}
+                      </span>
+                      <ArrowRight size={14} className={isActive ? "opacity-90" : "opacity-30"} />
+                    </motion.button>
+                  );
+                })}
+              </div>
             </motion.div>
           ) : null}
         </AnimatePresence>
@@ -574,7 +758,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 <Sparkles className="h-4 w-4" /> {heroContent.secondaryCtaLabel}
               </button>
               <div className="ml-2 flex items-center gap-2">
-                {(socialLinks.length ? socialLinks : [{ platformName: "Github", icon: "github", url: "#" }, { platformName: "Linkedin", icon: "linkedin", url: "#" }, { platformName: "Mail", icon: "mail", url: "#" }]).map((social, i) => {
+                {contactSocials.slice(0, 3).map((social, i) => {
                   const key = (social.icon || social.platformName || "").toLowerCase();
                   const Icon = socialIconByName[key] || socialIconByName[(social.platformName || "").toLowerCase()] || ExternalLink;
                   return (
@@ -887,7 +1071,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                       </div>
                     ) : (
                       <div className="flex-1 h-full overflow-hidden relative">
-                        <img src="/uploads/Birlingo-home-screen.png" alt={`${project.title}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop" alt={`${project.title}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                       </div>
                     )}
                   </div>
@@ -912,6 +1096,115 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 </div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="developers" className="py-20 px-6 relative z-10">
+        <div className="max-w-6xl mx-auto">
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-3xl sm:text-4xl font-bold mb-4 text-center bg-clip-text text-transparent"
+            style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
+          >
+            Developers
+          </motion.h2>
+          <p className="text-center text-slate-400 mb-12 max-w-2xl mx-auto">
+            The people behind the work — skills, experience, and the craft they bring.
+          </p>
+          <div className="grid md:grid-cols-2 gap-8">
+            {isLoadingDevelopers
+              ? Array.from({ length: 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-72 animate-pulse rounded-2xl border border-slate-700/50 bg-slate-900/40"
+                  />
+                ))
+              : developers.length === 0
+                ? (
+                  <p className="md:col-span-2 text-center text-slate-500 py-10">
+                    Developers will appear here once added in the admin panel.
+                  </p>
+                )
+                : developers.map((dev, index) => (
+                    <motion.article
+                      key={dev._id || `${dev.name}-${index}`}
+                      initial={{ opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: Math.min(index, 4) * 0.1, type: "spring", stiffness: 220, damping: 22 }}
+                      className="group overflow-hidden rounded-2xl border backdrop-blur-sm"
+                      style={{
+                        background: `linear-gradient(135deg, rgba(${theme.primary}, 0.1), rgba(${theme.secondary}, 0.08))`,
+                        borderColor: `rgba(${theme.primary}, 0.25)`
+                      }}
+                    >
+                      <div className="grid sm:grid-cols-[11rem_1fr]">
+                        <div className="relative aspect-[3/4] sm:aspect-auto sm:min-h-[18rem] overflow-hidden bg-slate-900">
+                          {dev.image ? (
+                            <img
+                              src={dev.image}
+                              alt={dev.name}
+                              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 grid place-items-center text-slate-600 text-sm">No photo</div>
+                          )}
+                          <div
+                            className="pointer-events-none absolute inset-0 opacity-40"
+                            style={{
+                              background: `linear-gradient(to top, rgba(15,23,42,0.85), transparent 45%)`
+                            }}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-4 p-6">
+                          <div>
+                            <h3 className="text-xl font-bold text-slate-100">{dev.name}</h3>
+                            <p className="text-sm mt-1" style={{ color: `rgb(${theme.secondary})` }}>
+                              {dev.role}
+                            </p>
+                          </div>
+                          {dev.bio ? <p className="text-sm text-slate-400 leading-relaxed line-clamp-3">{dev.bio}</p> : null}
+                          {Array.isArray(dev.skills) && dev.skills.length > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                              {dev.skills.slice(0, 8).map((skill) => (
+                                <span
+                                  key={skill}
+                                  className="px-2.5 py-1 rounded-full text-xs border"
+                                  style={{
+                                    background: `rgba(${theme.primary}, 0.15)`,
+                                    color: `rgb(${theme.primary})`,
+                                    borderColor: `rgba(${theme.primary}, 0.3)`
+                                  }}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+                          {Array.isArray(dev.experience) && dev.experience.length > 0 ? (
+                            <div className="space-y-3 mt-auto border-t border-slate-700/50 pt-4">
+                              <p className="text-[11px] uppercase tracking-wider text-slate-500">Experience</p>
+                              {dev.experience.slice(0, 3).map((exp, expIndex) => (
+                                <div key={`${exp.company}-${expIndex}`} className="text-sm">
+                                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                    <p className="font-medium text-slate-200">{exp.title}</p>
+                                    {exp.duration ? <span className="text-xs text-slate-500">{exp.duration}</span> : null}
+                                  </div>
+                                  <p className="text-slate-400 text-xs mt-0.5">{exp.company}</p>
+                                  {exp.description ? (
+                                    <p className="text-slate-500 text-xs mt-1 line-clamp-2">{exp.description}</p>
+                                  ) : null}
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    </motion.article>
+                  ))}
           </div>
         </div>
       </section>
@@ -1026,12 +1319,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 shadow-xl">
                   <h3 className="text-xl font-bold text-slate-200 mb-6">Connect With Me</h3>
                   <div className="space-y-4">
-                    {(socialLinks.length ? socialLinks : [
-                      { platformName: "Email", icon: "mail", url: "mailto:mohitswami244@gmail.com" },
-                      { platformName: "GitHub", icon: "github", url: "https://github.com/mohitswami" },
-                      { platformName: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/mohitswami17" },
-                      { platformName: "Phone", icon: "phone", url: "tel:+919910357662" }
-                    ]).map((social, index) => {
+                    {contactSocials.map((social, index) => {
                       const key = (social.icon || social.platformName || "").toLowerCase();
                       const Icon = socialIconByName[key] || socialIconByName[(social.platformName || "").toLowerCase()] || ExternalLink;
                       const displayValue = key === 'linkedin' || social.platformName?.toLowerCase() === 'linkedin'
@@ -1126,47 +1414,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             </div>
           </motion.div>
         )}
-        {isResumeOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
-            onClick={() => setIsResumeOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, y: 24 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 24 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl h-[85vh] rounded-2xl bg-slate-900/95 border shadow-2xl overflow-hidden"
-              style={{ borderColor: `rgba(${theme.primary}, 0.65)` }}
-            >
-              <button
-                onClick={() => setIsResumeOpen(false)}
-                className="absolute top-4 right-4 z-10 bg-slate-800/90 hover:bg-slate-700 rounded-full p-2 text-slate-200 transition-colors"
-              >
-                <X size={20} />
-              </button>
-              <div className="h-full pt-14">
-                <iframe
-                  src={heroContent.resumeUrl}
-                  title="Resume"
-                  className="h-full w-full"
-                  onError={() => setResumeLoadError(true)}
-                />
-                {resumeLoadError ? (
-                  <div className="absolute inset-0 grid place-items-center bg-slate-950/90 p-6 text-center text-slate-200">
-                    <div>
-                      <p className="font-semibold">Resume preview unavailable.</p>
-                      <p className="mt-2 text-sm text-slate-400">Check the file path in Admin Hero tab, then try again.</p>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
         {selectedProject !== null && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4" onClick={() => setSelectedProject(null)}>
             <motion.div initial={{ scale: 0.9, y: 50 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 50 }} onClick={(e) => e.stopPropagation()} className="relative bg-slate-900/95 backdrop-blur-xl rounded-2xl border border-purple-500/30 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
@@ -1224,14 +1471,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               <p className="text-slate-400 text-sm">Full Stack Developer</p>
             </div>
             <div className="flex gap-6">
-              {(socialLinks.length
-                ? socialLinks.filter((s) => ["github", "linkedin", "mail"].includes((s.icon || s.platformName || "").toLowerCase()))
-                : [
-                    { platformName: "GitHub", icon: "github", url: "https://github.com/mohitswami" },
-                    { platformName: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/mohitswami17" },
-                    { platformName: "Email", icon: "mail", url: "mailto:mohitswami244@gmail.com" }
-                  ]
-              ).map((social) => {
+              {footerSocials.map((social) => {
                 const key = (social.icon || social.platformName || "").toLowerCase();
                 const Icon = socialIconByName[key] || ExternalLink;
                 return (

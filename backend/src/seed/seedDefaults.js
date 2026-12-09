@@ -77,7 +77,7 @@ export async function seedDefaults() {
       primaryCtaTarget: "projects",
       secondaryCtaLabel: "Let's talk",
       secondaryCtaTarget: "contact",
-      resumeUrl: "/resume.pdf",
+      resumeUrl: "",
       stats: [
         { value: "100k+", label: "Users served" },
         { value: "5+", label: "Years building" },

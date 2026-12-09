@@ -1,4 +1,13 @@
-export type AdminTab = "dashboard" | "projects" | "about" | "social" | "queries" | "theme" | "hero" | "analytics";
+export type AdminTab =
+  | "dashboard"
+  | "projects"
+  | "developers"
+  | "about"
+  | "social"
+  | "queries"
+  | "theme"
+  | "hero"
+  | "analytics";
 
 export type ToastType = "success" | "error";
 
@@ -34,6 +43,39 @@ export type SocialRecord = {
   url: string;
   visible?: boolean;
   createdAt?: string;
+};
+
+export type DeveloperExperience = {
+  company: string;
+  title: string;
+  duration?: string;
+  description?: string;
+};
+
+export type DeveloperRecord = {
+  _id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  skills?: string[];
+  experience?: DeveloperExperience[];
+  image?: string;
+  imageKey?: string;
+  visible?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+};
+
+export type DeveloperFormState = {
+  name: string;
+  role: string;
+  bio: string;
+  skills: string;
+  experienceInput: string;
+  visible: boolean;
+  sortOrder: number;
+  imageFile: File | null;
+  existingImageKey: string;
 };
 
 export type QueryRecord = {
@@ -73,7 +115,7 @@ export type HeroFormState = {
   primaryCtaTarget: string;
   secondaryCtaLabel: string;
   secondaryCtaTarget: string;
-  resumeUrl: string;
   statsInput: string;
   techMarqueeInput: string;
+  skillsInput: string;
 };
