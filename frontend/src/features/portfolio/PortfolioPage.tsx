@@ -1484,7 +1484,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               <h3 className="text-2xl font-bold bg-clip-text text-transparent mb-2" style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}>
                 MS Tech
               </h3>
-              <p className="text-slate-400 text-sm">Full Stack Developer</p>
+              <p className="text-slate-400 text-sm">Digital Innovation Studio</p>
             </div>
             <div className="flex gap-6">
               {footerSocials.map((social) => {

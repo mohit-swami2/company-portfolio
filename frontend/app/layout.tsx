@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MS Tech | Full Stack Developer",
+  title: "MS Tech | Digital Innovation Studio",
   description: "MS Tech portfolio landing page"
 };
 

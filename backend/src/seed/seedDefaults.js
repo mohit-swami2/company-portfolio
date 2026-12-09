@@ -51,7 +51,7 @@ export async function seedDefaults() {
   if (!about) {
     await About.create({
       title: "About Me",
-      bio: "I'm a Full Stack Developer with deep expertise in the MERN stack.",
+      bio: "We are a team of backend-focused full stack engineers who love shipping reliable systems",
       profileDetails: "Backend specialist, focused on reliability and scale."
     });
   }
@@ -72,7 +72,7 @@ export async function seedDefaults() {
       headlineLine1: "Backend that scales.",
       headlineLine2: "Frontend that delights.",
       introText:
-        "I'm a Full Stack Developer specialising in MERN, performance, and clean architecture. I build systems that handle real load without falling over.",
+        "We are a team of backend-focused full stack engineers who love shipping reliable systems",
       primaryCtaLabel: "View my work",
       primaryCtaTarget: "projects",
       secondaryCtaLabel: "Let's talk",
