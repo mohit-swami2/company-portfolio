@@ -472,8 +472,20 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         className="fixed inset-x-0 top-0 z-50 transition-[padding] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ padding: isScrolled ? "0.75rem 0.75rem 0" : "0" }}
       >
+        {/* Full-bleed frost veil — blurs content that scrolls under the header */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 transition-[height,opacity] duration-500"
+          style={{
+            height: isScrolled ? "5.75rem" : "5rem",
+            opacity: isScrolled ? 1 : 0.9,
+            background: "linear-gradient(to bottom, rgba(2,6,23,0.5) 0%, rgba(2,6,23,0.28) 65%, rgba(2,6,23,0) 100%)",
+            backdropFilter: "blur(30px) saturate(1.5)",
+            WebkitBackdropFilter: "blur(30px) saturate(1.5)"
+          }}
+        />
         <nav
-          className={`header-glass relative mx-auto transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]${isScrolled ? " is-scrolled" : ""}`}
+          className={`header-glass relative z-[1] mx-auto transition-[max-width,border-radius,padding,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]${isScrolled ? " is-scrolled" : ""}`}
           style={
             isScrolled
               ? {
@@ -487,7 +499,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                   maxWidth: "80rem",
                   borderRadius: "0px",
                   padding: "1.25rem 1.75rem",
-                  borderBottom: `1px solid rgba(${theme.primary}, 0.14)`,
+                  borderBottom: `1px solid rgba(${theme.secondary}, 0.2)`,
                   boxShadow: "none"
                 }
           }
@@ -686,17 +698,16 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       </header>
 
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-x-hidden">
+      {/* Soft glow without CSS filter — filter on any fixed layer breaks backdrop-filter on the header */}
       <motion.div
         className="fixed pointer-events-none z-0"
         style={{
-          width: "600px",
-          height: "600px",
-          background: `radial-gradient(circle, rgba(${theme.primary}, 0.25) 0%, rgba(${theme.secondary}, 0.15) 40%, transparent 70%)`,
-          filter: "blur(80px)",
-          left: cursorPosition.x - 300,
-          top: cursorPosition.y - 300
+          width: "900px",
+          height: "900px",
+          background: `radial-gradient(circle, rgba(${theme.primary}, 0.18) 0%, rgba(${theme.secondary}, 0.1) 28%, transparent 62%)`,
+          left: cursorPosition.x - 450,
+          top: cursorPosition.y - 450
         }}
-        animate={{ x: 0, y: 0 }}
         transition={{ type: "spring", damping: 40, stiffness: 150, mass: 0.5 }}
       />
 
@@ -769,9 +780,10 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platformName || "social link"}
-                      className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/60 text-slate-400 backdrop-blur transition-colors hover:text-slate-100"
+                      className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/60 transition-colors hover:border-slate-500"
+                      style={{ color: `rgb(${theme.secondary})` }}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" strokeWidth={2} />
                     </a>
                   );
                 })}
@@ -799,7 +811,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative lg:col-span-5"
           >
-            <div className="absolute -inset-8 rounded-[2rem] blur-3xl" style={{ backgroundImage: `linear-gradient(135deg, rgba(${theme.primary}, 0.25), rgba(${theme.secondary}, 0.25))` }} aria-hidden />
+            <div
+              className="absolute -inset-8 rounded-[2rem] opacity-70"
+              style={{ background: `radial-gradient(circle at 30% 30%, rgba(${theme.primary}, 0.35), rgba(${theme.secondary}, 0.18) 45%, transparent 70%)` }}
+              aria-hidden
+            />
 
             <motion.div
               animate={{ y: [0, -10, 0] }}
@@ -844,8 +860,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               top: `${particle.y}%`,
               width: particle.size,
               height: particle.size,
-              background: `radial-gradient(circle, rgba(${theme.primary}, 0.55), rgba(${theme.secondary}, 0.2))`,
-              filter: "blur(1px)"
+              background: `radial-gradient(circle, rgba(${theme.primary}, 0.55), rgba(${theme.secondary}, 0.2), transparent 70%)`
             }}
             animate={{ y: [0, -20, 0], x: [0, Math.sin(particle.id) * 10, 0], opacity: [0.2, 0.5, 0.2] }}
             transition={{ duration: particle.duration, delay: particle.delay, repeat: Infinity, ease: "easeInOut" }}
@@ -873,8 +888,8 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       <section id="about" className="py-20 px-6 relative z-10 overflow-hidden">
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute -top-10 -left-10 h-64 w-64 rounded-full blur-3xl opacity-30"
-          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.6), transparent 70%)` }}
+          className="pointer-events-none absolute -top-10 -left-10 h-64 w-64 rounded-full opacity-40"
+          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.55), transparent 70%)` }}
           animate={{ scale: [1, 1.15, 1], opacity: [0.25, 0.4, 0.25] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -934,8 +949,8 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
 
       <section id="skills" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
         <div
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full blur-3xl opacity-40"
-          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.5), transparent 70%)` }}
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full opacity-50"
+          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.45), transparent 70%)` }}
           aria-hidden
         />
         <div className="max-w-6xl mx-auto relative">
@@ -1212,8 +1227,8 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
 
       <section className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
         <div
-          className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full blur-3xl opacity-30"
-          style={{ background: `radial-gradient(circle, rgba(${theme.secondary},0.5), transparent 70%)` }}
+          className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full opacity-40"
+          style={{ background: `radial-gradient(circle, rgba(${theme.secondary},0.45), transparent 70%)` }}
           aria-hidden
         />
         <div className="max-w-4xl mx-auto relative">
@@ -1328,9 +1343,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                         : (social.url ? social.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/^tel:/, '').replace(/\/$/, '') : "");
 
                       return (
-                        <motion.a key={social.platformName || index} href={social.url || "#"} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1, ease: "easeOut" }} whileHover={{ x: 5 }} className="flex items-center gap-4 p-4 rounded-xl border border-slate-700/50 hover:border-opacity-100 transition-all group" style={{ borderColor: `rgba(${theme.primary}, 0.3)` }}>
-                          <div className="p-3 rounded-lg" style={{ background: `rgba(${theme.primary}, 0.1)` }}>
-                            <Icon className="transition-colors" style={{ color: `rgb(${theme.primary})` }} size={24} />
+                        <motion.a key={social.platformName || index} href={social.url || "#"} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1, ease: "easeOut" }} whileHover={{ x: 5 }} className="flex items-center gap-4 p-4 rounded-xl border border-slate-700/50 hover:border-opacity-100 transition-all group" style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}>
+                          <div className="p-3 rounded-lg" style={{ background: `rgba(${theme.secondary}, 0.15)` }}>
+                            <Icon style={{ color: `rgb(${theme.secondary})` }} size={24} strokeWidth={2} />
                           </div>
                           <div className="flex-1 overflow-hidden">
                             <p className="text-slate-400 text-sm">{social.platformName}</p>
@@ -1483,10 +1498,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                     rel="noopener noreferrer"
                     whileHover={{ scale: 1.2, rotate: 5 }}
                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                    className="text-slate-400 hover:text-white transition-colors"
+                    className="transition-colors hover:opacity-100"
+                    style={{ color: `rgb(${theme.secondary})`, opacity: 0.85 }}
                     aria-label={social.platformName}
                   >
-                    <Icon size={24} />
+                    <Icon size={24} strokeWidth={2} />
                   </motion.a>
                 );
               })}
