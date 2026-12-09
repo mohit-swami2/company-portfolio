@@ -1285,15 +1285,15 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         </div>
       </section>
 
-      <section id="contact" className="py-20 px-6 relative z-10">
-        <div className="max-w-5xl mx-auto">
+      <section id="contact" className="py-20 px-6 relative z-10 overflow-x-hidden">
+        <div className="max-w-5xl mx-auto w-full min-w-0">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }}>
             <h2 className="text-3xl sm:text-4xl font-bold mb-6 sm:mb-8 text-center bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}>
               Get In Touch
             </h2>
             <p className="text-center text-slate-400 mb-12 max-w-2xl mx-auto">Have a project in mind or want to collaborate? Drop me a message and let&apos;s build something amazing together.</p>
-            <div className="grid md:grid-cols-2 gap-8">
-              <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative bg-slate-900/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 shadow-xl">
+            <div className="grid md:grid-cols-2 gap-6 sm:gap-8 w-full min-w-0">
+              <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative min-w-0 w-full bg-slate-900/50 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-slate-700/50 shadow-xl">
                 {isSubmittingQuery ? (
                   <>
                     <div
@@ -1310,18 +1310,18 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                   </>
                 ) : null}
                 <form onSubmit={handleSubmit} className={`space-y-6 transition-opacity ${isSubmittingQuery ? "opacity-55 pointer-events-none" : "opacity-100"}`}>
-                  <fieldset disabled={isSubmittingQuery}>
+                  <fieldset disabled={isSubmittingQuery} className="min-w-0">
                   <div className="my-2">
                     <label className="block text-slate-300 mb-4 text-sm">Your Name</label>
-                    <motion.input whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required className=" mb-2 w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all" placeholder="John Doe" />
+                    <motion.input whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required className=" mb-2 w-full min-w-0 px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all" placeholder="John Doe" />
                   </div>
                   <div className="my-2">
                     <label className="block text-slate-300 mb-4 text-sm">Your Email</label>
-                    <motion.input whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required className="mb-2 w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all" placeholder="john@example.com" />
+                    <motion.input whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required className="mb-2 w-full min-w-0 px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all" placeholder="john@example.com" />
                   </div>
                   <div className="my-2">
                     <label className="block text-slate-300 mb-4 text-sm">Your Message</label>
-                    <motion.textarea whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required rows={5} className="mb-2 w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all resize-none" placeholder="Tell me about your project..." />
+                    <motion.textarea whileFocus={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required rows={5} className="mb-2 w-full min-w-0 px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-opacity-100 transition-all resize-none" placeholder="Tell me about your project..." />
                   </div>
                   <motion.button type="submit" whileHover={{ scale: isSubmittingQuery ? 1 : 1.02 }} whileTap={{ scale: isSubmittingQuery ? 1 : 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 17 }} className="w-full py-3 rounded-lg text-white font-medium flex items-center justify-center gap-2 shadow-lg disabled:cursor-not-allowed" style={{ background: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}>
                     <Send size={18} />
@@ -1331,9 +1331,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 </form>
               </motion.div>
 
-              <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }} className="space-y-8">
-                <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 shadow-xl">
-                  <h3 className="text-xl font-bold text-slate-200 mb-6">Connect With Me</h3>
+              <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: "easeOut" }} className="space-y-6 sm:space-y-8 min-w-0 w-full">
+                <div className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-slate-700/50 shadow-xl min-w-0">
+                  <h3 className="text-xl font-bold text-slate-200 mb-6 text-center sm:text-left">Connect With Me</h3>
                   <div className="space-y-4">
                     {contactSocials.map((social, index) => {
                       const key = (social.icon || social.platformName || "").toLowerCase();
@@ -1343,11 +1343,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                         : (social.url ? social.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/^tel:/, '').replace(/\/$/, '') : "");
 
                       return (
-                        <motion.a key={social.platformName || index} href={social.url || "#"} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1, ease: "easeOut" }} whileHover={{ x: 5 }} className="flex items-center gap-4 p-4 rounded-xl border border-slate-700/50 hover:border-opacity-100 transition-all group" style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}>
-                          <div className="p-3 rounded-lg" style={{ background: `rgba(${theme.secondary}, 0.15)` }}>
+                        <motion.a key={social.platformName || index} href={social.url || "#"} target="_blank" rel="noopener noreferrer" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1, ease: "easeOut" }} whileHover={{ y: -2 }} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border border-slate-700/50 hover:border-opacity-100 transition-all group min-w-0" style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}>
+                          <div className="p-3 rounded-lg shrink-0" style={{ background: `rgba(${theme.secondary}, 0.15)` }}>
                             <Icon style={{ color: `rgb(${theme.secondary})` }} size={24} strokeWidth={2} />
                           </div>
-                          <div className="flex-1 overflow-hidden">
+                          <div className="flex-1 min-w-0 overflow-hidden">
                             <p className="text-slate-400 text-sm">{social.platformName}</p>
                             <p className="text-slate-200 font-medium truncate">
                               {displayValue}
@@ -1360,9 +1360,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                   </div>
                 </div>
 
-                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3, ease: "easeOut" }} className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 shadow-xl">
-                  <h3 className="text-xl font-bold text-slate-200 mb-4">Quick Info</h3>
-                  <div className="space-y-3 text-slate-400">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3, ease: "easeOut" }} className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-slate-700/50 shadow-xl min-w-0">
+                  <h3 className="text-xl font-bold text-slate-200 mb-4 text-center sm:text-left">Quick Info</h3>
+                  <div className="space-y-3 text-slate-400 text-center sm:text-left">
                     <p>📍 Available for remote opportunities</p>
                     <p>⚡ Response time: Within 24 hours</p>
                     <p>💼 Open to freelance projects</p>
@@ -1477,8 +1477,8 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         )}
       </AnimatePresence>
 
-      <footer className="py-12 px-6 border-t border-purple-500/20 bg-slate-900/50 relative z-10">
-        <div className="max-w-4xl mx-auto">
+      <footer className="py-12 px-6 border-t border-purple-500/20 bg-slate-900/50 relative z-10 overflow-x-hidden">
+        <div className="max-w-4xl mx-auto w-full min-w-0 text-center md:text-left">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="text-center md:text-left">
               <h3 className="text-2xl font-bold bg-clip-text text-transparent mb-2" style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}>
@@ -1486,7 +1486,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               </h3>
               <p className="text-slate-400 text-sm">Digital Innovation Studio</p>
             </div>
-            <div className="flex gap-6">
+            <div className="flex justify-center gap-6">
               {footerSocials.map((social) => {
                 const key = (social.icon || social.platformName || "").toLowerCase();
                 const Icon = socialIconByName[key] || ExternalLink;
