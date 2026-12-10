@@ -483,6 +483,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
 
   const onReviewPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (reviews.length < 2) return;
+    if ((event.target as HTMLElement | null)?.closest?.("button, a")) return;
     setIsReviewDragging(true);
     reviewDragStartX.current = event.clientX;
     setReviewDragX(0);
@@ -1419,7 +1420,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             </div>
 
             <div
-              className="relative select-none"
+              className="relative select-none touch-pan-y"
               onPointerDown={onReviewPointerDown}
               onPointerMove={onReviewPointerMove}
               onPointerUp={onReviewPointerUp}
@@ -1503,43 +1504,52 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                   );
                 })}
               </div>
-
-              {reviews.length > 1 ? (
-                <div className="mt-7 flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    aria-label="Previous review"
-                    onClick={() => goToReview(reviewIndex - 1)}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <div className="flex items-center gap-2">
-                    {reviews.map((review, idx) => (
-                      <button
-                        key={review._id || idx}
-                        type="button"
-                        aria-label={`Go to review ${idx + 1}`}
-                        onClick={() => goToReview(idx)}
-                        className="h-2 rounded-full transition-all"
-                        style={{
-                          width: idx === reviewIndex ? 28 : 8,
-                          background: idx === reviewIndex ? "#f59e0b" : "rgba(148,163,184,0.35)"
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Next review"
-                    onClick={() => goToReview(reviewIndex + 1)}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              ) : null}
             </div>
+
+            {reviews.length > 1 ? (
+              <div className="mt-7 flex items-center justify-center gap-4">
+                <button
+                  type="button"
+                  aria-label="Previous review"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goToReview(reviewIndex - 1);
+                  }}
+                  className="relative z-20 grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <div className="flex items-center gap-2">
+                  {reviews.map((review, idx) => (
+                    <button
+                      key={review._id || idx}
+                      type="button"
+                      aria-label={`Go to review ${idx + 1}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goToReview(idx);
+                      }}
+                      className="relative z-20 h-2 rounded-full transition-all"
+                      style={{
+                        width: idx === reviewIndex ? 28 : 8,
+                        background: idx === reviewIndex ? "#f59e0b" : "rgba(148,163,184,0.35)"
+                      }}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Next review"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goToReview(reviewIndex + 1);
+                  }}
+                  className="relative z-20 grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            ) : null}
 
             <div className="mt-14">
               <div className="mb-6 flex items-center gap-4">
