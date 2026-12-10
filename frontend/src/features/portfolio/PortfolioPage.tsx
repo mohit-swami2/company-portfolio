@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useMemo, useRef, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { API_BASE } from "@/lib/api";
+import { HeroVisual } from "./HeroVisual";
 
 const themes = {
   purpleCyan: { name: "Purple Cyan", primary: "147, 51, 234", secondary: "6, 182, 212", accent: "168, 85, 247" },
@@ -421,19 +422,6 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     }
   };
 
-  const floatingParticles = useMemo(
-    () =>
-      Array.from({ length: 10 }, (_, i) => ({
-        id: i,
-        x: ((i * 37) % 100) + (i % 3),
-        y: ((i * 53) % 100) + (i % 5),
-        size: 2 + (i % 4),
-        duration: 10 + (i % 6) * 2,
-        delay: (i % 5) * 0.8
-      })),
-    []
-  );
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (isSubmittingQuery) return;
@@ -807,14 +795,23 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         transition={{ type: "spring", damping: 40, stiffness: 150, mass: 0.5 }}
       />
 
-      <section className="relative z-10 min-h-screen w-full overflow-hidden">
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 pt-28 pb-24 lg:grid-cols-12 lg:gap-8 lg:pt-32">
-          <div className="lg:col-span-7">
+      <section className="relative z-10 min-h-[100svh] w-full overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 70% 55% at 75% 45%, rgba(6,182,212,0.12), transparent 55%), radial-gradient(ellipse 50% 40% at 20% 30%, rgba(250,204,21,0.08), transparent 60%)"
+          }}
+        />
+
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 pt-28 pb-16 lg:grid-cols-12 lg:gap-6 lg:pt-32 lg:pb-20">
+          <div className="lg:col-span-5 xl:col-span-5">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/60 px-3 py-1 text-xs font-medium text-slate-300 backdrop-blur"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/50 px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur"
             >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400/60 animate-ping" />
@@ -827,11 +824,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.05 }}
-              className="mt-6 text-4xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl xl:text-8xl text-slate-50"
+              className="mt-6 text-[2.35rem] font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.35rem] xl:text-6xl"
             >
               {heroContent.headlineLine1}
               <br />
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.secondary}), rgb(${theme.accent}))` }}>
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, #fbbf24, #f59e0b 55%, #fcd34d)" }}>
                 {heroContent.headlineLine2}
               </span>
             </motion.h1>
@@ -840,7 +837,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.15 }}
-              className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-slate-400"
+              className="mt-6 max-w-md text-[15px] leading-relaxed text-slate-400 sm:text-base"
             >
               {heroContent.introText}
             </motion.p>
@@ -865,7 +862,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
               >
                 <Sparkles className="h-4 w-4" /> {heroContent.secondaryCtaLabel}
               </button>
-              <div className="ml-2 flex items-center gap-2">
+              <div className="ml-1 flex items-center gap-2">
                 {contactSocials.slice(0, 3).map((social, i) => {
                   const key = (social.icon || social.platformName || "").toLowerCase();
                   const Icon = socialIconByName[key] || socialIconByName[(social.platformName || "").toLowerCase()] || ExternalLink;
@@ -885,83 +882,17 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 })}
               </div>
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.35 }}
-              className="mt-12 grid max-w-lg grid-cols-3 gap-3 sm:gap-6 border-t border-slate-700 pt-6"
-            >
-              {heroContent.stats.map((s) => (
-                <div key={s.label} className="min-w-0">
-                  <div className="text-xl font-bold text-slate-100 sm:text-3xl">{s.value}</div>
-                  <div className="text-[11px] sm:text-xs text-slate-400 leading-snug">{s.label}</div>
-                </div>
-              ))}
-            </motion.div>
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative lg:col-span-5"
+            initial={{ opacity: 0, scale: 0.94, x: 24 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: "easeOut" }}
+            className="relative lg:col-span-7 xl:col-span-7"
           >
-            <div
-              className="absolute -inset-8 rounded-[2rem] opacity-70"
-              style={{ background: `radial-gradient(circle at 30% 30%, rgba(${theme.primary}, 0.35), rgba(${theme.secondary}, 0.18) 45%, transparent 70%)` }}
-              aria-hidden
-            />
-
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative will-change-transform"
-            >
-              <div className="rounded-3xl p-1 shadow-2xl backdrop-blur" style={{ backgroundImage: `linear-gradient(135deg, rgba(${theme.primary}, 0.35), rgba(${theme.secondary}, 0.35))` }}>
-                <div className="rounded-[calc(1.5rem-2px)] bg-slate-900/85 p-5 text-sm">
-                  <div className="mb-4 flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-full bg-red-500/70" />
-                    <span className="h-3 w-3 rounded-full bg-yellow-500/70" />
-                    <span className="h-3 w-3 rounded-full bg-emerald-400/70" />
-                    <span className="ml-3 text-xs text-slate-400">company.ts</span>
-                  </div>
-                  <pre className="leading-relaxed text-slate-300 overflow-x-auto">
-                    {`const `}<span style={{ color: `rgb(${theme.secondary})` }}>msTech</span>{` = {
-  role: `}<span style={{ color: `rgb(${theme.primary})` }}>'Tech Company'</span>{`,
-  stack: [`}<span style={{ color: `rgb(${theme.accent})` }}>'Node'</span>{`, `}<span style={{ color: `rgb(${theme.accent})` }}>'React'</span>{`, `}<span style={{ color: `rgb(${theme.accent})` }}>'Mongo'</span>{`],
-  focus: `}<span style={{ color: `rgb(${theme.primary})` }}>'scale & DX'</span>{`,
-  shipping: `}<span style={{ color: `rgb(${theme.secondary})` }}>true</span>{`,
-};`}
-                  </pre>
-                </div>
-              </div>
-
-              <div className="absolute -left-6 top-10 hidden rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 shadow-xl backdrop-blur sm:block">
-                ⚡ 100k+ concurrent users
-              </div>
-              <div className="absolute -right-4 bottom-8 hidden rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200 shadow-xl backdrop-blur sm:block">
-                🚀 Published on NPM
-              </div>
-            </motion.div>
+            <HeroVisual primary={theme.primary} secondary={theme.secondary} accent={theme.accent} />
           </motion.div>
         </div>
-
-        {floatingParticles.map((particle) => (
-          <motion.div
-            key={particle.id}
-            className="absolute hidden lg:block rounded-full"
-            style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              width: particle.size,
-              height: particle.size,
-              background: `radial-gradient(circle, rgba(${theme.primary}, 0.55), rgba(${theme.secondary}, 0.2), transparent 70%)`
-            }}
-            animate={{ y: [0, -20, 0], x: [0, Math.sin(particle.id) * 10, 0], opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: particle.duration, delay: particle.delay, repeat: Infinity, ease: "easeInOut" }}
-          />
-        ))}
 
         <div className="relative z-10 border-t border-slate-800/80 bg-slate-950/40 py-5 backdrop-blur">
           <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
@@ -972,7 +903,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             >
               {[...heroContent.techMarquee, ...heroContent.techMarquee].map((t, i) => (
                 <span key={`${t}-${i}`} className="flex items-center gap-3 whitespace-nowrap">
-                  <span className="h-1 w-1 rounded-full" style={{ backgroundColor: `rgb(${theme.primary})` }} />
+                  <span className="h-1 w-1 rounded-full" style={{ backgroundColor: `rgb(${theme.secondary})` }} />
                   {t}
                 </span>
               ))}
