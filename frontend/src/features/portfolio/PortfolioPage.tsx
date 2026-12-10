@@ -21,17 +21,18 @@ import {
   Phone,
   CheckCircle2,
   AlertCircle,
-  Globe,
   Smartphone,
   Cloud,
-  Palette,
-  Shield,
   Star,
-  Quote
+  Quote,
+  Monitor,
+  RefreshCw,
+  LayoutTemplate
 } from "lucide-react";
 import { useState, useEffect, useMemo, useRef, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { API_BASE } from "@/lib/api";
 import { HeroVisual } from "./HeroVisual";
+import { AboutVisual } from "./AboutVisual";
 
 const themes = {
   purpleCyan: { name: "Purple Cyan", primary: "147, 51, 234", secondary: "6, 182, 212", accent: "168, 85, 247" },
@@ -113,10 +114,25 @@ type AboutContent = {
 };
 
 const defaultAboutContent: AboutContent = {
-  title: "About Me",
-  bio: "I'm a Full Stack Developer with deep expertise in the MERN stack, specializing in building high-performance, scalable applications. My focus is on backend architecture and optimization, ensuring systems can handle massive user loads while maintaining reliability.",
+  title: "About Us",
+  bio: "We are a technology-driven software development company specializing in scalable, secure, and high-performance web and mobile applications using MERN, MEAN, Flutter, and React Native.",
   profileDetails:
-    "With extensive experience in Node.js, MongoDB, Express, and React, I've architected solutions serving 100k+ users, integrated complex payment systems (Stripe, Paytm, Klarna), and contributed to the open-source ecosystem with NPM packages. I thrive on solving challenging technical problems and delivering production-ready code."
+    "Our engineering team delivers end-to-end solutions from robust backend architectures to delightful user interfaces."
+};
+
+const ABOUT_STATS = [
+  { value: "20+", label: "Delivered Projects" },
+  { value: "99.9%", label: "Uptime & Reliability" },
+  { value: "4+ Years", label: "Average Team Experience" }
+];
+
+const SERVICE_META: Record<string, { glow: string; tags: string[] }> = {
+  globe: { glow: "250, 204, 21", tags: ["MERN", "MEAN", "Next.js"] },
+  smartphone: { glow: "248, 113, 113", tags: ["Flutter", "React Native"] },
+  cloud: { glow: "56, 189, 248", tags: ["AWS", "Docker", "CI/CD"] },
+  server: { glow: "251, 146, 60", tags: ["Node.js", "Express", "RESTful"] },
+  palette: { glow: "167, 139, 250", tags: ["UI/UX", "React", "Tailwind"] },
+  shield: { glow: "45, 212, 191", tags: ["24/7 Monitoring", "SLA"] }
 };
 
 const defaultHeroContent: HeroContent = {
@@ -159,31 +175,31 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
   const [services, setServices] = useState<ServiceItem[]>([
     {
       name: "Web Application Development",
-      description: "Custom web platforms built with MERN/MEAN — scalable, secure, and ready for real users.",
+      description: "Custom web platforms built with MERN & MEAN. Scalable, secure, and ready for real users.",
       icon: "globe",
       category: "main"
     },
     {
       name: "Mobile App Development",
-      description: "Cross-platform iOS and Android apps with React Native and Flutter, shipped to the stores.",
+      description: "Cross-platform iOS & Android apps with React Native and Flutter, shipped to the stores.",
       icon: "smartphone",
       category: "main"
     },
     {
       name: "Cloud & DevOps",
-      description: "AWS infrastructure, Docker, CI/CD, and Cloudflare setups that keep products fast and reliable.",
+      description: "AWS infrastructure, Docker, CI/CD pipelines, and Cloudflare setups keep products fast and resilient.",
       icon: "cloud",
       category: "main"
     },
     {
       name: "API & Backend Engineering",
-      description: "High-performance APIs, payments, auth, and data pipelines designed for growth.",
+      description: "High-performance REST & GraphQL APIs, payments, auth, and microservices built for growth.",
       icon: "server",
       category: "main"
     },
     {
       name: "Product UI & Frontend",
-      description: "Polished product interfaces in React, Next.js, and Angular that convert and delight.",
+      description: "Polished user interfaces in React, Next.js, and Angular that convert and delight.",
       icon: "palette",
       category: "side"
     },
@@ -498,11 +514,11 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     code: Code2,
     database: Database,
     zap: Zap,
-    globe: Globe,
+    globe: Monitor,
     smartphone: Smartphone,
     cloud: Cloud,
-    palette: Palette,
-    shield: Shield
+    palette: LayoutTemplate,
+    shield: RefreshCw
   };
 
   const [projects, setProjects] = useState<
@@ -515,6 +531,13 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       images: string[];
     }[]
   >([]);
+
+  const trustedPartnerNames = useMemo(() => {
+    const fromReviews = reviews.map((r) => r.projectName || r.company || "").filter(Boolean);
+    const fromProjects = projects.map((p) => p.title).filter(Boolean);
+    const merged = Array.from(new Set([...fromReviews, ...fromProjects]));
+    return (merged.length ? merged : ["Speakesy", "Influbee", "Tripplanner", "Gymweek", "EduLearn"]).slice(0, 5);
+  }, [reviews, projects]);
 
   const contactSocials = useMemo(() => {
     const fallback = [
@@ -913,127 +936,180 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       </section>
 
       <section id="about" className="py-20 px-6 relative z-10 overflow-hidden">
-        <motion.div
+        <div
           aria-hidden
-          className="pointer-events-none absolute -top-10 -left-10 h-64 w-64 rounded-full opacity-40"
-          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.55), transparent 70%)` }}
-          animate={{ scale: [1, 1.15, 1], opacity: [0.25, 0.4, 0.25] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full opacity-50 blur-3xl"
+          style={{ background: "rgba(245,158,11,0.18)" }}
         />
-        <div className="max-w-5xl mx-auto relative">
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
-            style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
-          >
-            {aboutContent.title}
-          </motion.h2>
-          <div className="mb-12" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full opacity-40 blur-3xl"
+          style={{ background: "rgba(56,189,248,0.16)" }}
+        />
+        <div className="max-w-6xl mx-auto relative">
+          <div className="mb-10 text-center sm:mb-12">
+            <motion.span
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              About Us
+            </motion.span>
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mx-auto max-w-3xl text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.6rem]"
+            >
+              We engineer{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#fbbf24,#f59e0b)" }}>
+                scalable digital products
+              </span>{" "}
+              from concept to cloud.
+            </motion.h2>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, type: "spring", stiffness: 120, damping: 18 }}
-            whileHover={{ y: -4 }}
-            className="group relative overflow-hidden rounded-3xl p-[1px] shadow-2xl"
-            style={{ background: `linear-gradient(135deg, rgba(${theme.primary}, 0.5), rgba(${theme.secondary}, 0.5), rgba(${theme.accent}, 0.3))` }}
-          >
-            <span
-              className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-1000 ease-out group-hover:translate-x-full"
-              style={{ background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.10) 50%, transparent 58%)" }}
-              aria-hidden
-            />
-            <div className="relative rounded-[calc(1.5rem-1px)] bg-slate-900/80 backdrop-blur-md p-8 md:p-10 space-y-6">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="min-w-0"
+            >
+              <h3 className="mb-4 text-xl font-semibold text-white sm:text-2xl">
+                Building scalable, secure, and high-performance digital solutions.
+              </h3>
               {aboutContent.bio ? (
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 }}
-                  className="text-slate-300 leading-relaxed whitespace-pre-line"
-                >
-                  {aboutContent.bio}
-                </motion.p>
+                <p className="mb-4 text-slate-400 leading-relaxed whitespace-pre-line">{aboutContent.bio}</p>
               ) : null}
               {aboutContent.profileDetails ? (
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.25 }}
-                  className="text-slate-300 leading-relaxed whitespace-pre-line"
-                >
-                  {aboutContent.profileDetails}
-                </motion.p>
+                <p className="mb-8 text-slate-400 leading-relaxed whitespace-pre-line">{aboutContent.profileDetails}</p>
               ) : null}
-            </div>
-          </motion.div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {ABOUT_STATS.map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-slate-700/70 bg-slate-900/60 px-4 py-4 text-center backdrop-blur-sm"
+                  >
+                    <div className="text-2xl font-bold text-amber-400 sm:text-[1.65rem]">{stat.value}</div>
+                    <div className="mt-1 text-[11px] leading-snug text-slate-400 sm:text-xs">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <AboutVisual />
+          </div>
         </div>
       </section>
 
-      <section id="services" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
+      <section id="services" className="py-20 px-6 relative z-10 overflow-hidden">
         <div
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full opacity-50"
-          style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.45), transparent 70%)` }}
           aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              "radial-gradient(ellipse 50% 40% at 50% 0%, rgba(245,158,11,0.12), transparent 60%)"
+          }}
         />
         <div className="max-w-6xl mx-auto relative">
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
-            style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
-          >
-            Our Services
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-center text-slate-400 mb-12 max-w-2xl mx-auto"
-          >
-            End-to-end product engineering for companies that need reliable software, shipped with care
-          </motion.p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="mb-12 text-center">
+            <motion.span
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-4 inline-flex items-center rounded-full border border-amber-400/45 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.15)]"
+            >
+              Services
+            </motion.span>
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl font-bold text-white sm:text-4xl lg:text-[2.5rem]"
+            >
+              Our Specialized{" "}
+              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#fbbf24,#f59e0b)" }}>
+                Engineering Services
+              </span>
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="mx-auto mt-4 max-w-2xl text-slate-400"
+            >
+              End-to-end product engineering for companies that need reliable software, shipped with care.
+            </motion.p>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
-              const accent = service.category === "main" ? theme.primary : theme.secondary;
+              const meta = SERVICE_META[service.icon] || { glow: theme.secondary, tags: ["Engineering"] };
+              const accent = meta.glow;
               const ServiceIcon = skillIconByName[service.icon] || Code2;
               return (
                 <motion.div
                   key={`${service.name}-${index}`}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.08, type: "spring", stiffness: 260, damping: 20 }}
+                  transition={{ delay: index * 0.07, type: "spring", stiffness: 240, damping: 20 }}
                   whileHover={{ y: -8 }}
-                  className="group relative overflow-hidden rounded-2xl border p-5 sm:p-6 backdrop-blur-sm shadow-lg min-w-0"
+                  className="group relative flex min-h-[250px] min-w-0 flex-col overflow-hidden rounded-2xl border bg-slate-950/70 p-5 backdrop-blur-md sm:p-6"
                   style={{
-                    background: `linear-gradient(160deg, rgba(${accent}, 0.12), rgba(${theme.accent}, 0.04))`,
-                    borderColor: `rgba(${accent}, 0.3)`
+                    borderColor: `rgba(${accent}, 0.45)`,
+                    boxShadow: `0 0 0 1px rgba(${accent}, 0.08), 0 18px 40px rgba(${accent}, 0.12)`
                   }}
                 >
                   <span
-                    className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-full"
-                    style={{ background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%)" }}
                     aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{ background: `radial-gradient(circle at 20% 15%, rgba(${accent}, 0.18), transparent 55%)` }}
                   />
-                  <motion.div
-                    whileHover={{ rotate: [0, -8, 8, 0], scale: 1.12 }}
-                    transition={{ duration: 0.5 }}
+                  <div
                     className="relative mb-4 inline-grid h-12 w-12 place-items-center rounded-xl"
-                    style={{ background: `rgba(${accent}, 0.15)`, border: `1px solid rgba(${accent}, 0.35)` }}
+                    style={{
+                      background: `rgba(${accent}, 0.12)`,
+                      border: `1px solid rgba(${accent}, 0.4)`,
+                      boxShadow: `0 0 22px rgba(${accent}, 0.25)`
+                    }}
                   >
-                    <ServiceIcon style={{ color: `rgb(${accent})` }} size={26} />
-                  </motion.div>
-                  <h3 className="relative text-slate-100 font-semibold mb-2 text-base sm:text-lg leading-snug">{service.name}</h3>
-                  <p className="relative text-slate-400 text-sm leading-relaxed">
+                    <ServiceIcon style={{ color: `rgb(${accent})` }} size={24} />
+                  </div>
+                  <h3 className="relative mb-2 text-lg font-semibold text-white">{service.name}</h3>
+                  <p className="relative mb-5 flex-1 text-sm leading-relaxed text-slate-400">
                     {service.description || "Production-ready engineering tailored to your product goals."}
                   </p>
+                  <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {meta.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border px-2.5 py-1 text-[10px] font-medium"
+                          style={{
+                            borderColor: `rgba(${accent}, 0.35)`,
+                            color: `rgb(${accent})`,
+                            background: `rgba(${accent}, 0.1)`
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => smoothScrollTo("contact")}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 transition hover:text-amber-200"
+                    >
+                      Learn More <ArrowRight size={13} />
+                    </button>
+                  </div>
                 </motion.div>
               );
             })}
@@ -1298,118 +1374,157 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       </section>
 
       {reviews.length > 0 ? (
-        <section id="reviews" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
+        <section id="reviews" className="py-20 px-6 relative z-10 overflow-hidden">
           <div
-            className="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full opacity-40"
-            style={{ background: `radial-gradient(circle, rgba(${theme.secondary},0.4), transparent 70%)` }}
             aria-hidden
+            className="pointer-events-none absolute -left-16 top-10 h-72 w-72 rounded-full opacity-50 blur-3xl"
+            style={{ background: "rgba(245,158,11,0.16)" }}
           />
-          <div className="max-w-4xl mx-auto relative min-w-0">
-            <motion.h2
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
-              style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
-            >
-              Client Reviews
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-center text-slate-400 mb-10 max-w-2xl mx-auto"
-            >
-              What partners say after we ship together — swipe or use the arrows
-            </motion.p>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-20 bottom-8 h-72 w-72 rounded-full opacity-40 blur-3xl"
+            style={{ background: "rgba(245,158,11,0.12)" }}
+          />
 
-            <div className="relative">
-              <div
-                className="touch-pan-y select-none cursor-grab active:cursor-grabbing"
-                onPointerDown={onReviewPointerDown}
-                onPointerMove={onReviewPointerMove}
-                onPointerUp={onReviewPointerUp}
-                onPointerCancel={onReviewPointerUp}
+          <div className="mx-auto max-w-6xl relative min-w-0">
+            <div className="mb-10 text-center sm:mb-12">
+              <motion.span
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="mb-4 inline-flex items-center rounded-full border border-amber-400/45 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300"
               >
-                <AnimatePresence mode="wait">
-                  <motion.article
-                    key={reviews[reviewIndex]?._id || reviewIndex}
-                    initial={{ opacity: 0, x: 48 }}
-                    animate={{ opacity: 1, x: reviewDragX * 0.35 }}
-                    exit={{ opacity: 0, x: -48 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                    className="rounded-2xl border p-6 sm:p-8 backdrop-blur-sm shadow-xl min-w-0"
-                    style={{
-                      background: `linear-gradient(160deg, rgba(${theme.primary}, 0.12), rgba(${theme.secondary}, 0.06))`,
-                      borderColor: `rgba(${theme.secondary}, 0.35)`
-                    }}
-                  >
-                    <Quote className="mb-4 opacity-70" style={{ color: `rgb(${theme.secondary})` }} size={28} />
-                    <div className="flex gap-1 mb-4">
-                      {Array.from({ length: 5 }).map((_, starIdx) => {
-                        const filled = starIdx < Math.round(reviews[reviewIndex]?.rating || 5);
-                        return (
-                          <Star
-                            key={starIdx}
-                            size={16}
-                            className={filled ? "fill-current" : "opacity-30"}
-                            style={{ color: `rgb(${theme.secondary})` }}
-                          />
-                        );
-                      })}
-                    </div>
-                    <p className="text-slate-200 text-base sm:text-lg leading-relaxed mb-6">
-                      “{reviews[reviewIndex]?.quote}”
-                    </p>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/50 pt-4">
-                      <div>
-                        <p className="text-slate-100 font-semibold">{reviews[reviewIndex]?.clientName}</p>
-                        <p className="text-sm text-slate-400">
-                          {[reviews[reviewIndex]?.clientRole, reviews[reviewIndex]?.company].filter(Boolean).join(" · ")}
-                        </p>
+                Client Reviews
+              </motion.span>
+              <motion.h2
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-3xl font-bold text-white sm:text-4xl lg:text-[2.5rem]"
+              >
+                What Our{" "}
+                <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#fbbf24,#f59e0b)" }}>
+                  Partners Say
+                </span>{" "}
+                About Us
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                className="mx-auto mt-4 max-w-2xl text-slate-400"
+              >
+                Real feedback from founders and engineering leaders we&apos;ve built products for.
+              </motion.p>
+            </div>
+
+            <div
+              className="relative select-none"
+              onPointerDown={onReviewPointerDown}
+              onPointerMove={onReviewPointerMove}
+              onPointerUp={onReviewPointerUp}
+              onPointerCancel={onReviewPointerUp}
+            >
+              <div className="flex items-stretch justify-center gap-4 overflow-hidden px-1 py-2 sm:gap-5">
+                {([-1, 0, 1] as const).map((offset) => {
+                  const idx = ((reviewIndex + offset) % reviews.length + reviews.length) % reviews.length;
+                  const review = reviews[idx];
+                  const active = offset === 0;
+                  const initials = (review.clientName || "?")
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase();
+                  const roleLine = [review.clientRole, review.company || review.projectName].filter(Boolean).join(", ");
+
+                  return (
+                    <motion.article
+                      key={`${review._id || idx}-${offset}`}
+                      animate={{
+                        opacity: active ? 1 : 0.35,
+                        scale: active ? 1 : 0.92,
+                        x: reviewDragX * (active ? 0.35 : 0.12)
+                      }}
+                      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                      onClick={() => {
+                        if (!active) goToReview(idx);
+                      }}
+                      className={`relative flex w-full max-w-[540px] shrink-0 flex-col rounded-2xl border bg-slate-950/75 p-5 backdrop-blur-md sm:p-7 ${
+                        active ? "z-10 cursor-grab active:cursor-grabbing" : "hidden cursor-pointer sm:flex sm:max-w-[280px] lg:max-w-[320px]"
+                      }`}
+                      style={{
+                        borderColor: active ? "rgba(251,191,36,0.55)" : "rgba(71,85,105,0.45)",
+                        boxShadow: active
+                          ? "0 0 0 1px rgba(251,191,36,0.12), 0 20px 50px rgba(245,158,11,0.14)"
+                          : "none"
+                      }}
+                    >
+                      <Quote className="mb-3 text-amber-400" size={active ? 30 : 22} />
+                      <div className="mb-4 flex flex-wrap items-center gap-2">
+                        <div className="flex gap-0.5">
+                          {Array.from({ length: 5 }).map((_, starIdx) => {
+                            const filled = starIdx < Math.round(review.rating || 5);
+                            return (
+                              <Star
+                                key={starIdx}
+                                size={14}
+                                className={filled ? "fill-amber-400 text-amber-400" : "text-slate-600"}
+                              />
+                            );
+                          })}
+                        </div>
+                        {active ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                            <CheckCircle2 size={11} /> Verified Partner
+                          </span>
+                        ) : null}
                       </div>
-                      {reviews[reviewIndex]?.projectName ? (
-                        <span
-                          className="text-xs font-medium px-3 py-1.5 rounded-full border"
-                          style={{
-                            color: `rgb(${theme.secondary})`,
-                            borderColor: `rgba(${theme.secondary}, 0.4)`,
-                            background: `rgba(${theme.secondary}, 0.12)`
-                          }}
-                        >
-                          {reviews[reviewIndex].projectName}
-                        </span>
-                      ) : null}
-                    </div>
-                  </motion.article>
-                </AnimatePresence>
+                      <p className={`mb-6 flex-1 leading-relaxed text-slate-100 ${active ? "text-base sm:text-lg" : "line-clamp-5 text-sm"}`}>
+                        “{review.quote}”
+                      </p>
+                      <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-700/50 pt-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-amber-400/30 bg-gradient-to-br from-amber-400/25 to-slate-800 text-xs font-bold text-amber-200">
+                            {initials}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-white">{review.clientName}</p>
+                            <p className="truncate text-xs text-slate-400 sm:text-sm">{roleLine}</p>
+                          </div>
+                        </div>
+                        {review.projectName ? (
+                          <span className="hidden shrink-0 rounded-full border border-slate-600/80 bg-slate-900/80 px-3 py-1.5 text-xs text-slate-300 sm:inline-flex">
+                            {review.projectName}
+                          </span>
+                        ) : null}
+                      </div>
+                    </motion.article>
+                  );
+                })}
               </div>
 
               {reviews.length > 1 ? (
-                <div className="mt-6 flex items-center justify-center gap-4">
+                <div className="mt-7 flex items-center justify-center gap-4">
                   <button
                     type="button"
                     aria-label="Previous review"
                     onClick={() => goToReview(reviewIndex - 1)}
-                    className="rounded-full border p-2 text-slate-300 transition hover:text-white"
-                    style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
                   >
-                    <ChevronLeft size={20} />
+                    <ChevronLeft size={18} />
                   </button>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     {reviews.map((review, idx) => (
                       <button
                         key={review._id || idx}
                         type="button"
                         aria-label={`Go to review ${idx + 1}`}
                         onClick={() => goToReview(idx)}
-                        className="h-2.5 rounded-full transition-all"
+                        className="h-2 rounded-full transition-all"
                         style={{
-                          width: idx === reviewIndex ? 28 : 10,
-                          background:
-                            idx === reviewIndex
-                              ? `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))`
-                              : "rgba(148, 163, 184, 0.35)"
+                          width: idx === reviewIndex ? 28 : 8,
+                          background: idx === reviewIndex ? "#f59e0b" : "rgba(148,163,184,0.35)"
                         }}
                       />
                     ))}
@@ -1418,13 +1533,29 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                     type="button"
                     aria-label="Next review"
                     onClick={() => goToReview(reviewIndex + 1)}
-                    className="rounded-full border p-2 text-slate-300 transition hover:text-white"
-                    style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 transition hover:border-amber-400/40 hover:text-amber-200"
                   >
-                    <ChevronRight size={20} />
+                    <ChevronRight size={18} />
                   </button>
                 </div>
               ) : null}
+            </div>
+
+            <div className="mt-14">
+              <div className="mb-6 flex items-center gap-4">
+                <div className="h-px flex-1 bg-slate-800" />
+                <p className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500 sm:text-[11px]">
+                  Trusted by leading teams and startups
+                </p>
+                <div className="h-px flex-1 bg-slate-800" />
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-slate-400 sm:gap-x-12">
+                {trustedPartnerNames.map((name) => (
+                  <span key={name} className="text-sm font-medium tracking-wide text-slate-400/90 sm:text-base">
+                    {name}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </section>

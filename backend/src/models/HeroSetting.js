@@ -22,35 +22,35 @@ const heroSkillSchema = new mongoose.Schema(
 export const COMPANY_SERVICES = [
   {
     name: "Web Application Development",
-    description: "Custom web platforms built with MERN/MEAN — scalable, secure, and ready for real users.",
+    description: "Custom web platforms built with MERN & MEAN. Scalable, secure, and ready for real users.",
     icon: "globe",
     category: "main",
     level: 100
   },
   {
     name: "Mobile App Development",
-    description: "Cross-platform iOS and Android apps with React Native and Flutter, shipped to the stores.",
+    description: "Cross-platform iOS & Android apps with React Native and Flutter, shipped to the stores.",
     icon: "smartphone",
     category: "main",
     level: 100
   },
   {
     name: "Cloud & DevOps",
-    description: "AWS infrastructure, Docker, CI/CD, and Cloudflare setups that keep products fast and reliable.",
+    description: "AWS infrastructure, Docker, CI/CD pipelines, and Cloudflare setups keep products fast and resilient.",
     icon: "cloud",
     category: "main",
     level: 100
   },
   {
     name: "API & Backend Engineering",
-    description: "High-performance APIs, payments, auth, and data pipelines designed for growth.",
+    description: "High-performance REST & GraphQL APIs, payments, auth, and microservices built for growth.",
     icon: "server",
     category: "main",
     level: 100
   },
   {
     name: "Product UI & Frontend",
-    description: "Polished product interfaces in React, Next.js, and Angular that convert and delight.",
+    description: "Polished user interfaces in React, Next.js, and Angular that convert and delight.",
     icon: "palette",
     category: "side",
     level: 100
