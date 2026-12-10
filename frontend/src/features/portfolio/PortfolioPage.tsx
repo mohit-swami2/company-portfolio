@@ -1508,9 +1508,9 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                 <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3, ease: "easeOut" }} className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-slate-700/50 shadow-xl min-w-0">
                   <h3 className="text-xl font-bold text-slate-200 mb-4 text-center sm:text-left">Quick Info</h3>
                   <div className="space-y-3 text-slate-400 text-center sm:text-left">
-                    <p>📍 Available for remote opportunities</p>
-                    <p>⚡ Response time: Within 24 hours</p>
-                    <p>💼 Open to freelance projects</p>
+                    <p>🌍 Available for remote and on-site collaborations</p>
+                    <p>⚡ Dedicated support with quick response times</p>
+                    <p>💼 Open to business partnerships and project collaborations</p>
                   </div>
                 </motion.div>
               </motion.div>
