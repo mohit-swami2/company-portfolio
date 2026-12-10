@@ -11,6 +11,7 @@ import analyticsRoutes from "./routes/analytics.routes.js";
 import heroRoutes from "./routes/hero.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
 import developerRoutes from "./routes/developer.routes.js";
+import clientReviewRoutes from "./routes/clientReview.routes.js";
 import { globalErrorHandler, notFoundHandler } from "./middleware/error.js";
 import { asyncHandler } from "./middleware/asyncHandler.js";
 import { ensureAppInitialized } from "./config/init.js";
@@ -47,6 +48,7 @@ app.use("/api/theme", themeRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/hero", heroRoutes);
 app.use("/api/developers", developerRoutes);
+app.use("/api/reviews", clientReviewRoutes);
 app.use("/api/uploads", uploadRoutes);
 
 app.use(notFoundHandler);

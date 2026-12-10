@@ -73,15 +73,15 @@ export function HeroSection() {
       />
       <div className="space-y-1">
         <p className="text-xs text-slate-400">
-          Technical Skills — one per line:{" "}
-          <span className="text-cyan-300">name | percent | category | icon</span>
+          Company Services — one per line:{" "}
+          <span className="text-cyan-300">name | description | icon</span>
         </p>
         <p className="text-[11px] text-slate-500">
-          category = main or side · icon = server, code, database, or zap (e.g. <span className="text-slate-300">Node.js | 95 | main | server</span>)
+          icon = globe, smartphone, cloud, server, palette, shield, code, database, or zap
         </p>
         <AdminTextarea
           rows={8}
-          placeholder={"Node.js | 95 | main | server\nReact | 90 | main | code"}
+          placeholder={"Web Application Development | Custom web platforms with MERN/MEAN. | globe"}
           value={hero.skillsInput}
           onChange={(e) => setHero({ ...hero, skillsInput: e.target.value })}
         />
@@ -104,19 +104,34 @@ export function HeroSection() {
                 .split(",")
                 .map((item) => item.trim())
                 .filter(Boolean);
-              const allowedIcons = ["server", "code", "database", "zap"];
+              const allowedIcons = ["server", "code", "database", "zap", "globe", "smartphone", "cloud", "palette", "shield"];
               const skills = hero.skillsInput
                 .split("\n")
                 .map((line) => line.trim())
                 .filter(Boolean)
                 .map((line) => {
-                  const [name, level, category, icon] = line.split("|").map((part) => part.trim());
-                  const parsedLevel = Number(level);
+                  const parts = line.split("|").map((part) => part.trim());
+                  const name = parts[0] || "";
+                  const maybeLevel = Number(parts[1]);
+                  const isLegacy = parts.length >= 2 && Number.isFinite(maybeLevel) && String(parts[1]).trim() !== "" && !Number.isNaN(maybeLevel) && parts.length <= 4 && (parts[2] === "main" || parts[2] === "side" || parts.length === 2);
+                  if (isLegacy) {
+                    const icon = (parts[3] || parts[2] || "code").toLowerCase();
+                    return {
+                      name,
+                      description: "",
+                      level: Math.min(100, Math.max(0, maybeLevel)),
+                      category: parts[2] === "side" ? "side" : "main",
+                      icon: allowedIcons.includes(icon) ? icon : "code"
+                    };
+                  }
+                  const iconRaw = (parts.length > 2 ? parts[parts.length - 1] : "code").toLowerCase();
+                  const description = parts.length > 2 ? parts.slice(1, -1).join(" | ") : parts[1] || "";
                   return {
-                    name: name || "",
-                    level: Number.isFinite(parsedLevel) ? Math.min(100, Math.max(0, parsedLevel)) : 80,
-                    category: category === "side" ? "side" : "main",
-                    icon: allowedIcons.includes((icon || "").toLowerCase()) ? icon.toLowerCase() : "code"
+                    name,
+                    description,
+                    level: 100,
+                    category: "main" as const,
+                    icon: allowedIcons.includes(iconRaw) ? iconRaw : "code"
                   };
                 })
                 .filter((skill) => skill.name);

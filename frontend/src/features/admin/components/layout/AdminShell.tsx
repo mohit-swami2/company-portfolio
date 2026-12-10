@@ -11,6 +11,7 @@ import { DevelopersSection } from "../../sections/DevelopersSection";
 import { HeroSection } from "../../sections/HeroSection";
 import { ProjectsSection } from "../../sections/ProjectsSection";
 import { QueriesSection } from "../../sections/QueriesSection";
+import { ReviewsSection } from "../../sections/ReviewsSection";
 import { SocialSection } from "../../sections/SocialSection";
 import { ThemeSection } from "../../sections/ThemeSection";
 import type { AdminTab } from "../../types";
@@ -19,6 +20,7 @@ const SECTIONS: Record<AdminTab, () => React.ReactNode> = {
   dashboard: () => <DashboardSection />,
   projects: () => <ProjectsSection />,
   developers: () => <DevelopersSection />,
+  reviews: () => <ReviewsSection />,
   about: () => <AboutSection />,
   social: () => <SocialSection />,
   queries: () => <QueriesSection />,

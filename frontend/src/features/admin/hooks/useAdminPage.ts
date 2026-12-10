@@ -5,6 +5,7 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { THEME_PRESETS } from "../constants";
 import type {
   AdminTab,
+  ClientReviewRecord,
   DeveloperRecord,
   ProjectRecord,
   QueryRecord,
@@ -16,6 +17,7 @@ import {
   daysSince,
   emptyDeveloperForm,
   emptyProjectForm,
+  emptyReviewForm,
   emptySocialForm,
   formatExperienceInput,
   isPendingQuery,
@@ -38,7 +40,7 @@ const defaultHero = () => ({
   statsInput: "100k+|Users served\n5+|Years building\n20+|Projects shipped",
   techMarqueeInput: "Node.js, React, React Native, Flutter, MongoDB, Express, TypeScript, AWS, Docker, PostgreSQL, Next.js, GraphQL",
   skillsInput:
-    "Node.js | 95 | main | server\nReact | 90 | main | code\nMongoDB | 88 | main | database\nExpress | 92 | main | server\nAngular | 80 | main | code\nReact Native | 85 | main | code\nFlutter | 82 | main | code\nAWS | 78 | side | zap\nCloudflare | 75 | side | zap\nDocker | 82 | side | database"
+    "Web Application Development | Custom web platforms built with MERN/MEAN — scalable, secure, and ready for real users. | globe\nMobile App Development | Cross-platform iOS and Android apps with React Native and Flutter, shipped to the stores. | smartphone\nCloud & DevOps | AWS infrastructure, Docker, CI/CD, and Cloudflare setups that keep products fast and reliable. | cloud\nAPI & Backend Engineering | High-performance APIs, payments, auth, and data pipelines designed for growth. | server\nProduct UI & Frontend | Polished product interfaces in React, Next.js, and Angular that convert and delight. | palette\nSupport & Iteration | Ongoing maintenance, monitoring, and feature delivery so your product keeps improving. | shield"
 });
 
 export function useAdminPage() {
@@ -48,12 +50,15 @@ export function useAdminPage() {
   const [tab, setTab] = useState<AdminTab>("dashboard");
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [editingDeveloperId, setEditingDeveloperId] = useState<string | null>(null);
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
   const [editingSocialId, setEditingSocialId] = useState<string | null>(null);
   const [expandedQueryId, setExpandedQueryId] = useState<string | null>(null);
   const [projectSearch, setProjectSearch] = useState("");
   const [projectStatusFilter, setProjectStatusFilter] = useState<string>("all");
   const [developerSearch, setDeveloperSearch] = useState("");
   const [developerStatusFilter, setDeveloperStatusFilter] = useState<string>("all");
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [reviewStatusFilter, setReviewStatusFilter] = useState<string>("all");
   const [socialSearch, setSocialSearch] = useState("");
   const [socialStatusFilter, setSocialStatusFilter] = useState<string>("all");
   const [querySearch, setQuerySearch] = useState("");
@@ -67,6 +72,7 @@ export function useAdminPage() {
 
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [developers, setDevelopers] = useState<DeveloperRecord[]>([]);
+  const [reviews, setReviews] = useState<ClientReviewRecord[]>([]);
   const [socials, setSocials] = useState<SocialRecord[]>([]);
   const [queries, setQueries] = useState<QueryRecord[]>([]);
   const [about, setAbout] = useState({ title: "About Me", bio: "", profileDetails: "" });
@@ -75,6 +81,7 @@ export function useAdminPage() {
   const [analytics, setAnalytics] = useState({ uniqueVisitors: 0, averageSessionDurationSeconds: 0 });
   const [projectForm, setProjectForm] = useState(emptyProjectForm);
   const [developerForm, setDeveloperForm] = useState(emptyDeveloperForm);
+  const [reviewForm, setReviewForm] = useState(emptyReviewForm);
   const [socialForm, setSocialForm] = useState(emptySocialForm);
 
   const dismissToast = (id: string) => {
@@ -127,9 +134,10 @@ export function useAdminPage() {
   };
 
   const loadAll = async (authToken: string) => {
-    const [p, d, s, q, a, t, h, m] = await Promise.all([
+    const [p, d, r, s, q, a, t, h, m] = await Promise.all([
       apiFetch("/projects", {}, authToken),
       apiFetch("/developers", {}, authToken),
+      apiFetch("/reviews", {}, authToken),
       apiFetch("/social-links", {}, authToken),
       apiFetch("/queries", {}, authToken),
       apiFetch("/about", {}, authToken),
@@ -139,6 +147,7 @@ export function useAdminPage() {
     ]);
     setProjects(p);
     setDevelopers(d);
+    setReviews(r);
     setSocials(s);
     setQueries(q);
     setAbout(a);
@@ -157,10 +166,12 @@ export function useAdminPage() {
       skillsInput:
         Array.isArray(h.skills) && h.skills.length
           ? h.skills
-              .map(
-                (item: { name: string; level?: number; category?: string; icon?: string }) =>
-                  `${item.name} | ${item.level ?? 80} | ${item.category || "main"} | ${item.icon || "code"}`
-              )
+              .map((item: { name: string; description?: string; level?: number; category?: string; icon?: string }) => {
+                if (item.description) {
+                  return `${item.name} | ${item.description} | ${item.icon || "code"}`;
+                }
+                return `${item.name} | ${item.level ?? 80} | ${item.category || "main"} | ${item.icon || "code"}`;
+              })
               .join("\n")
           : defaultHero().skillsInput
     });
@@ -172,10 +183,12 @@ export function useAdminPage() {
     setToken("");
     setEditingProjectId(null);
     setEditingDeveloperId(null);
+    setEditingReviewId(null);
     setEditingSocialId(null);
     setExpandedQueryId(null);
     setProjectForm(emptyProjectForm());
     setDeveloperForm(emptyDeveloperForm());
+    setReviewForm(emptyReviewForm());
     setSocialForm(emptySocialForm());
   };
 
@@ -299,6 +312,46 @@ export function useAdminPage() {
     return fd;
   };
 
+  const toggleReviewVisibility = async (review: ClientReviewRecord) => {
+    await apiFetch(
+      `/reviews/${review._id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          clientName: review.clientName,
+          clientRole: review.clientRole || "",
+          company: review.company || "",
+          quote: review.quote,
+          rating: review.rating || 5,
+          projectName: review.projectName || "",
+          visible: review.visible === false,
+          sortOrder: review.sortOrder || 0
+        })
+      },
+      token
+    );
+  };
+
+  const resetReviewForm = () => {
+    setEditingReviewId(null);
+    setReviewForm(emptyReviewForm());
+  };
+
+  const startEditReview = (review: ClientReviewRecord) => {
+    setEditingReviewId(review._id);
+    setReviewForm({
+      clientName: review.clientName,
+      clientRole: review.clientRole || "",
+      company: review.company || "",
+      quote: review.quote,
+      rating: review.rating || 5,
+      projectName: review.projectName || "",
+      visible: review.visible !== false,
+      sortOrder: review.sortOrder || 0
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   useEffect(() => {
     const saved = sessionStorage.getItem("admin-token");
     if (saved) setToken(saved);
@@ -337,6 +390,21 @@ export function useAdminPage() {
       return matchesSearch(developerSearch, d.name, d.role, d.bio, d.skills?.join(" "));
     });
   }, [developers, developerSearch, developerStatusFilter]);
+
+  const filteredReviews = useMemo(() => {
+    return reviews.filter((review) => {
+      if (reviewStatusFilter === "public" && review.visible === false) return false;
+      if (reviewStatusFilter === "hidden" && review.visible !== false) return false;
+      return matchesSearch(
+        reviewSearch,
+        review.clientName,
+        review.clientRole,
+        review.company,
+        review.quote,
+        review.projectName
+      );
+    });
+  }, [reviews, reviewSearch, reviewStatusFilter]);
 
   const filteredSocials = useMemo(() => {
     return socials.filter((s) => {
@@ -507,6 +575,8 @@ export function useAdminPage() {
     setEditingProjectId,
     editingDeveloperId,
     setEditingDeveloperId,
+    editingReviewId,
+    setEditingReviewId,
     editingSocialId,
     setEditingSocialId,
     expandedQueryId,
@@ -519,6 +589,10 @@ export function useAdminPage() {
     setDeveloperSearch,
     developerStatusFilter,
     setDeveloperStatusFilter,
+    reviewSearch,
+    setReviewSearch,
+    reviewStatusFilter,
+    setReviewStatusFilter,
     socialSearch,
     setSocialSearch,
     socialStatusFilter,
@@ -539,6 +613,7 @@ export function useAdminPage() {
     dismissToast,
     projects,
     developers,
+    reviews,
     socials,
     queries,
     about,
@@ -552,6 +627,8 @@ export function useAdminPage() {
     setProjectForm,
     developerForm,
     setDeveloperForm,
+    reviewForm,
+    setReviewForm,
     socialForm,
     setSocialForm,
     toast,
@@ -569,8 +646,12 @@ export function useAdminPage() {
     resetDeveloperForm,
     startEditDeveloper,
     buildDeveloperFormData,
+    toggleReviewVisibility,
+    resetReviewForm,
+    startEditReview,
     filteredProjects,
     filteredDevelopers,
+    filteredReviews,
     filteredSocials,
     filteredQueries,
     filteredThemePresets,

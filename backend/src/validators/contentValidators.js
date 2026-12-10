@@ -106,12 +106,24 @@ export const heroSchema = Joi.object({
     .items(
       Joi.object({
         name: Joi.string().required(),
+        description: Joi.string().allow("").default(""),
         level: Joi.number().min(0).max(100).default(80),
         icon: Joi.string().allow("").default("code"),
         category: Joi.string().valid("main", "side").default("main")
       })
     )
     .optional()
+});
+
+export const clientReviewSchema = Joi.object({
+  clientName: Joi.string().required(),
+  clientRole: Joi.string().allow("").default(""),
+  company: Joi.string().allow("").default(""),
+  quote: Joi.string().required(),
+  rating: Joi.number().min(1).max(5).default(5),
+  projectName: Joi.string().allow("").default(""),
+  visible: Joi.boolean().optional(),
+  sortOrder: Joi.number().optional()
 });
 
 export const developerSchema = Joi.object({

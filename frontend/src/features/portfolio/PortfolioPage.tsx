@@ -20,9 +20,16 @@ import {
   Sparkles,
   Phone,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Globe,
+  Smartphone,
+  Cloud,
+  Palette,
+  Shield,
+  Star,
+  Quote
 } from "lucide-react";
-import { useState, useEffect, useMemo, type FormEvent } from "react";
+import { useState, useEffect, useMemo, useRef, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { API_BASE } from "@/lib/api";
 
 const themes = {
@@ -86,7 +93,17 @@ type DeveloperProfile = {
 
 type ThemeKey = keyof typeof themes;
 
-type SkillItem = { name: string; level: number; icon: string; category: string };
+type ServiceItem = { name: string; description: string; icon: string; category: string };
+
+type ClientReview = {
+  _id?: string;
+  clientName: string;
+  clientRole?: string;
+  company?: string;
+  quote: string;
+  rating?: number;
+  projectName?: string;
+};
 
 type AboutContent = {
   title: string;
@@ -135,25 +152,56 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
   const [aboutContent, setAboutContent] = useState<AboutContent>(defaultAboutContent);
   const [socialLinks, setSocialLinks] = useState<{ platformName: string; icon: string; url: string }[]>([]);
   const [developers, setDevelopers] = useState<DeveloperProfile[]>([]);
+  const [reviews, setReviews] = useState<ClientReview[]>([]);
   const [isLoadingProjects, setIsLoadingProjects] = useState(true);
   const [isLoadingDevelopers, setIsLoadingDevelopers] = useState(true);
-  const [skills, setSkills] = useState<SkillItem[]>([
-    { name: "Node.js", level: 95, icon: "server", category: "main" },
-    { name: "React", level: 90, icon: "code", category: "main" },
-    { name: "MongoDB", level: 88, icon: "database", category: "main" },
-    { name: "Express", level: 92, icon: "server", category: "main" },
-    { name: "Angular", level: 80, icon: "code", category: "main" },
-    { name: "React Native", level: 85, icon: "code", category: "main" },
-    { name: "Flutter", level: 82, icon: "code", category: "main" },
-    { name: "AWS", level: 78, icon: "zap", category: "side" },
-    { name: "Cloudflare", level: 75, icon: "zap", category: "side" },
-    { name: "Docker", level: 82, icon: "database", category: "side" }
+  const [services, setServices] = useState<ServiceItem[]>([
+    {
+      name: "Web Application Development",
+      description: "Custom web platforms built with MERN/MEAN — scalable, secure, and ready for real users.",
+      icon: "globe",
+      category: "main"
+    },
+    {
+      name: "Mobile App Development",
+      description: "Cross-platform iOS and Android apps with React Native and Flutter, shipped to the stores.",
+      icon: "smartphone",
+      category: "main"
+    },
+    {
+      name: "Cloud & DevOps",
+      description: "AWS infrastructure, Docker, CI/CD, and Cloudflare setups that keep products fast and reliable.",
+      icon: "cloud",
+      category: "main"
+    },
+    {
+      name: "API & Backend Engineering",
+      description: "High-performance APIs, payments, auth, and data pipelines designed for growth.",
+      icon: "server",
+      category: "main"
+    },
+    {
+      name: "Product UI & Frontend",
+      description: "Polished product interfaces in React, Next.js, and Angular that convert and delight.",
+      icon: "palette",
+      category: "side"
+    },
+    {
+      name: "Support & Iteration",
+      description: "Ongoing maintenance, monitoring, and feature delivery so your product keeps improving.",
+      icon: "shield",
+      category: "side"
+    }
   ]);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewDragX, setReviewDragX] = useState(0);
+  const [isReviewDragging, setIsReviewDragging] = useState(false);
+  const reviewDragStartX = useRef(0);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("about");
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
-  const navItems = ["About", "Skills", "Projects", "Developers", "Contact"] as const;
+  const navItems = ["About", "Services", "Projects", "Developers", "Reviews", "Contact"] as const;
   const theme = themes[currentTheme];
   const highlightedNav = hoveredNav || activeSection;
 
@@ -290,6 +338,15 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
       .catch(() => null)
       .finally(() => setIsLoadingDevelopers(false));
 
+    publicFetch("/reviews/public")
+      .then((data) => {
+        if (Array.isArray(data) && data.length) {
+          setReviews(data);
+          setReviewIndex(0);
+        }
+      })
+      .catch(() => null);
+
     publicFetch("/hero/public")
       .then((data) => {
         if (!data) return;
@@ -306,10 +363,10 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
           techMarquee: Array.isArray(data.techMarquee) && data.techMarquee.length ? data.techMarquee : defaultHeroContent.techMarquee
         });
         if (Array.isArray(data.skills) && data.skills.length) {
-          setSkills(
-            data.skills.map((s: Partial<SkillItem>) => ({
+          setServices(
+            data.skills.map((s: Partial<ServiceItem> & { level?: number }) => ({
               name: s.name || "",
-              level: typeof s.level === "number" ? s.level : 80,
+              description: s.description || "",
               icon: s.icon || "code",
               category: s.category === "side" ? "side" : "main"
             }))
@@ -414,11 +471,50 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
     phone: Phone
   };
 
+  const goToReview = (next: number) => {
+    if (!reviews.length) return;
+    const len = reviews.length;
+    setReviewIndex(((next % len) + len) % len);
+  };
+
+  const onReviewPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (reviews.length < 2) return;
+    setIsReviewDragging(true);
+    reviewDragStartX.current = event.clientX;
+    setReviewDragX(0);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onReviewPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isReviewDragging) return;
+    setReviewDragX(event.clientX - reviewDragStartX.current);
+  };
+
+  const onReviewPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isReviewDragging) return;
+    const delta = event.clientX - reviewDragStartX.current;
+    setIsReviewDragging(false);
+    setReviewDragX(0);
+    if (Math.abs(delta) > 56) {
+      goToReview(reviewIndex + (delta < 0 ? 1 : -1));
+    }
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      /* already released */
+    }
+  };
+
   const skillIconByName: Record<string, typeof Server> = {
     server: Server,
     code: Code2,
     database: Database,
-    zap: Zap
+    zap: Zap,
+    globe: Globe,
+    smartphone: Smartphone,
+    cloud: Cloud,
+    palette: Palette,
+    shield: Shield
   };
 
   const [projects, setProjects] = useState<
@@ -947,7 +1043,7 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
         </div>
       </section>
 
-      <section id="skills" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
+      <section id="services" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
         <div
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full opacity-50"
           style={{ background: `radial-gradient(circle, rgba(${theme.primary},0.45), transparent 70%)` }}
@@ -961,30 +1057,30 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
             className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
             style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
           >
-            Technical Skills
+            Our Services
           </motion.h2>
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-center text-slate-400 mb-12"
+            className="text-center text-slate-400 mb-12 max-w-2xl mx-auto"
           >
-            Tools and technologies I use to ship production systems
+            End-to-end product engineering for companies that need reliable software, shipped with care
           </motion.p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            {skills.map((skill, index) => {
-              const accent = skill.category === "main" ? theme.primary : theme.secondary;
-              const SkillIcon = skillIconByName[skill.icon] || Code2;
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {services.map((service, index) => {
+              const accent = service.category === "main" ? theme.primary : theme.secondary;
+              const ServiceIcon = skillIconByName[service.icon] || Code2;
               return (
                 <motion.div
-                  key={`${skill.name}-${index}`}
+                  key={`${service.name}-${index}`}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.08, type: "spring", stiffness: 260, damping: 20 }}
                   whileHover={{ y: -8 }}
-                  className="group relative overflow-hidden rounded-2xl border p-4 sm:p-6 backdrop-blur-sm shadow-lg cursor-pointer"
+                  className="group relative overflow-hidden rounded-2xl border p-5 sm:p-6 backdrop-blur-sm shadow-lg min-w-0"
                   style={{
                     background: `linear-gradient(160deg, rgba(${accent}, 0.12), rgba(${theme.accent}, 0.04))`,
                     borderColor: `rgba(${accent}, 0.3)`
@@ -995,33 +1091,18 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
                     style={{ background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%)" }}
                     aria-hidden
                   />
-                  <span
-                    className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{ boxShadow: `0 0 30px rgba(${accent}, 0.35)` }}
-                    aria-hidden
-                  />
                   <motion.div
                     whileHover={{ rotate: [0, -8, 8, 0], scale: 1.12 }}
                     transition={{ duration: 0.5 }}
                     className="relative mb-4 inline-grid h-12 w-12 place-items-center rounded-xl"
                     style={{ background: `rgba(${accent}, 0.15)`, border: `1px solid rgba(${accent}, 0.35)` }}
                   >
-                    <SkillIcon style={{ color: `rgb(${accent})` }} size={26} />
+                    <ServiceIcon style={{ color: `rgb(${accent})` }} size={26} />
                   </motion.div>
-                  <h3 className="relative text-slate-100 font-semibold mb-3 text-sm sm:text-base leading-snug">{skill.name}</h3>
-                  <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-700/40">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${skill.level}%` }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.08 + 0.2, duration: 0.9, ease: "easeOut" }}
-                      className="h-full rounded-full"
-                      style={{ background: `linear-gradient(to right, rgb(${accent}), rgb(${theme.accent}))` }}
-                    />
-                  </div>
-                  <span className="relative mt-2 block text-right text-[11px] font-medium" style={{ color: `rgb(${accent})` }}>
-                    {skill.level}%
-                  </span>
+                  <h3 className="relative text-slate-100 font-semibold mb-2 text-base sm:text-lg leading-snug">{service.name}</h3>
+                  <p className="relative text-slate-400 text-sm leading-relaxed">
+                    {service.description || "Production-ready engineering tailored to your product goals."}
+                  </p>
                 </motion.div>
               );
             })}
@@ -1284,6 +1365,139 @@ export function PortfolioPage({ initialThemeKey = "purpleCyan" }: { initialTheme
           </div>
         </div>
       </section>
+
+      {reviews.length > 0 ? (
+        <section id="reviews" className="py-20 px-6 bg-slate-900/30 relative z-10 overflow-hidden">
+          <div
+            className="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full opacity-40"
+            style={{ background: `radial-gradient(circle, rgba(${theme.secondary},0.4), transparent 70%)` }}
+            aria-hidden
+          />
+          <div className="max-w-4xl mx-auto relative min-w-0">
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl sm:text-4xl font-bold mb-3 text-center bg-clip-text text-transparent"
+              style={{ backgroundImage: `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))` }}
+            >
+              Client Reviews
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              className="text-center text-slate-400 mb-10 max-w-2xl mx-auto"
+            >
+              What partners say after we ship together — swipe or use the arrows
+            </motion.p>
+
+            <div className="relative">
+              <div
+                className="touch-pan-y select-none cursor-grab active:cursor-grabbing"
+                onPointerDown={onReviewPointerDown}
+                onPointerMove={onReviewPointerMove}
+                onPointerUp={onReviewPointerUp}
+                onPointerCancel={onReviewPointerUp}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.article
+                    key={reviews[reviewIndex]?._id || reviewIndex}
+                    initial={{ opacity: 0, x: 48 }}
+                    animate={{ opacity: 1, x: reviewDragX * 0.35 }}
+                    exit={{ opacity: 0, x: -48 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    className="rounded-2xl border p-6 sm:p-8 backdrop-blur-sm shadow-xl min-w-0"
+                    style={{
+                      background: `linear-gradient(160deg, rgba(${theme.primary}, 0.12), rgba(${theme.secondary}, 0.06))`,
+                      borderColor: `rgba(${theme.secondary}, 0.35)`
+                    }}
+                  >
+                    <Quote className="mb-4 opacity-70" style={{ color: `rgb(${theme.secondary})` }} size={28} />
+                    <div className="flex gap-1 mb-4">
+                      {Array.from({ length: 5 }).map((_, starIdx) => {
+                        const filled = starIdx < Math.round(reviews[reviewIndex]?.rating || 5);
+                        return (
+                          <Star
+                            key={starIdx}
+                            size={16}
+                            className={filled ? "fill-current" : "opacity-30"}
+                            style={{ color: `rgb(${theme.secondary})` }}
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="text-slate-200 text-base sm:text-lg leading-relaxed mb-6">
+                      “{reviews[reviewIndex]?.quote}”
+                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/50 pt-4">
+                      <div>
+                        <p className="text-slate-100 font-semibold">{reviews[reviewIndex]?.clientName}</p>
+                        <p className="text-sm text-slate-400">
+                          {[reviews[reviewIndex]?.clientRole, reviews[reviewIndex]?.company].filter(Boolean).join(" · ")}
+                        </p>
+                      </div>
+                      {reviews[reviewIndex]?.projectName ? (
+                        <span
+                          className="text-xs font-medium px-3 py-1.5 rounded-full border"
+                          style={{
+                            color: `rgb(${theme.secondary})`,
+                            borderColor: `rgba(${theme.secondary}, 0.4)`,
+                            background: `rgba(${theme.secondary}, 0.12)`
+                          }}
+                        >
+                          {reviews[reviewIndex].projectName}
+                        </span>
+                      ) : null}
+                    </div>
+                  </motion.article>
+                </AnimatePresence>
+              </div>
+
+              {reviews.length > 1 ? (
+                <div className="mt-6 flex items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    aria-label="Previous review"
+                    onClick={() => goToReview(reviewIndex - 1)}
+                    className="rounded-full border p-2 text-slate-300 transition hover:text-white"
+                    style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <div className="flex gap-2">
+                    {reviews.map((review, idx) => (
+                      <button
+                        key={review._id || idx}
+                        type="button"
+                        aria-label={`Go to review ${idx + 1}`}
+                        onClick={() => goToReview(idx)}
+                        className="h-2.5 rounded-full transition-all"
+                        style={{
+                          width: idx === reviewIndex ? 28 : 10,
+                          background:
+                            idx === reviewIndex
+                              ? `linear-gradient(to right, rgb(${theme.primary}), rgb(${theme.secondary}))`
+                              : "rgba(148, 163, 184, 0.35)"
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Next review"
+                    onClick={() => goToReview(reviewIndex + 1)}
+                    className="rounded-full border p-2 text-slate-300 transition hover:text-white"
+                    style={{ borderColor: `rgba(${theme.secondary}, 0.35)` }}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section id="contact" className="py-20 px-6 relative z-10 overflow-x-hidden">
         <div className="max-w-5xl mx-auto w-full min-w-0">

@@ -3,7 +3,44 @@ import { AdminUser } from "../models/AdminUser.js";
 import { About } from "../models/About.js";
 import { EmailTemplate } from "../models/EmailTemplate.js";
 import { ThemeSetting } from "../models/ThemeSetting.js";
-import { HeroSetting } from "../models/HeroSetting.js";
+import { HeroSetting, COMPANY_SERVICES } from "../models/HeroSetting.js";
+import { ClientReview } from "../models/ClientReview.js";
+
+const DEFAULT_REVIEWS = [
+  {
+    clientName: "Ananya Mehta",
+    clientRole: "Founder",
+    company: "Speakesy",
+    quote:
+      "MS Tech turned our communication platform vision into a polished product. The team delivered real-time features on schedule and the app feels rock solid under load.",
+    rating: 5,
+    projectName: "Speakesy",
+    visible: true,
+    sortOrder: 30
+  },
+  {
+    clientName: "Rahul Kapoor",
+    clientRole: "Product Lead",
+    company: "Influbee",
+    quote:
+      "From architecture to Play Store launch, MS Tech owned every detail of Influbee. Performance, payments, and the creator workflows all landed exactly as we needed.",
+    rating: 5,
+    projectName: "Influbee",
+    visible: true,
+    sortOrder: 20
+  },
+  {
+    clientName: "Priya Nair",
+    clientRole: "Operations Director",
+    company: "Gymweek",
+    quote:
+      "Working with MS Tech felt like adding an in-house engineering squad. Gymweek's booking and membership flows are smoother, faster, and easier for our staff to run.",
+    rating: 5,
+    projectName: "Gymweek",
+    visible: true,
+    sortOrder: 10
+  }
+];
 
 export async function seedDefaults() {
   const adminEmail = "admin@mstech.com";
@@ -84,18 +121,21 @@ export async function seedDefaults() {
         { value: "20+", label: "Projects shipped" }
       ],
       techMarquee: ["Node.js", "React", "React Native", "Flutter", "MongoDB", "Express", "TypeScript", "AWS", "Docker", "PostgreSQL", "Next.js", "GraphQL"],
-      skills: [
-        { name: "Node.js", level: 95, icon: "server", category: "main" },
-        { name: "React", level: 90, icon: "code", category: "main" },
-        { name: "MongoDB", level: 88, icon: "database", category: "main" },
-        { name: "Express", level: 92, icon: "server", category: "main" },
-        { name: "Angular", level: 80, icon: "code", category: "main" },
-        { name: "React Native", level: 85, icon: "code", category: "main" },
-        { name: "Flutter", level: 82, icon: "code", category: "main" },
-        { name: "AWS", level: 78, icon: "zap", category: "side" },
-        { name: "Cloudflare", level: 75, icon: "zap", category: "side" },
-        { name: "Docker", level: 82, icon: "database", category: "side" }
-      ]
+      skills: COMPANY_SERVICES
     });
+  } else {
+    const looksLikeLegacySkills = Array.isArray(hero.skills)
+      && hero.skills.some((item) => item?.name === "Node.js" && !item?.description);
+    if (looksLikeLegacySkills) {
+      hero.skills = COMPANY_SERVICES;
+      await hero.save();
+      console.log("Migrated hero skills to company services");
+    }
+  }
+
+  const reviewCount = await ClientReview.countDocuments();
+  if (reviewCount === 0) {
+    await ClientReview.insertMany(DEFAULT_REVIEWS);
+    console.log("Seeded default client reviews");
   }
 }

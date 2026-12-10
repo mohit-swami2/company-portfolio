@@ -60,6 +60,17 @@ export const emptyDeveloperForm = () => ({
   existingImageKey: ""
 });
 
+export const emptyReviewForm = () => ({
+  clientName: "",
+  clientRole: "",
+  company: "",
+  quote: "",
+  rating: 5,
+  projectName: "",
+  visible: true,
+  sortOrder: 0
+});
+
 export function formatExperienceInput(
   experience?: { company: string; title: string; duration?: string; description?: string }[]
 ) {

@@ -2,6 +2,7 @@ export type AdminTab =
   | "dashboard"
   | "projects"
   | "developers"
+  | "reviews"
   | "about"
   | "social"
   | "queries"
@@ -76,6 +77,30 @@ export type DeveloperFormState = {
   sortOrder: number;
   imageFile: File | null;
   existingImageKey: string;
+};
+
+export type ClientReviewRecord = {
+  _id: string;
+  clientName: string;
+  clientRole?: string;
+  company?: string;
+  quote: string;
+  rating?: number;
+  projectName?: string;
+  visible?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+};
+
+export type ClientReviewFormState = {
+  clientName: string;
+  clientRole: string;
+  company: string;
+  quote: string;
+  rating: number;
+  projectName: string;
+  visible: boolean;
+  sortOrder: number;
 };
 
 export type QueryRecord = {

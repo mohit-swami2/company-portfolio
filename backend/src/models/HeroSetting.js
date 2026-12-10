@@ -11,12 +11,58 @@ const heroStatSchema = new mongoose.Schema(
 const heroSkillSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
+    description: { type: String, default: "" },
     level: { type: Number, default: 80, min: 0, max: 100 },
     icon: { type: String, default: "code" },
     category: { type: String, enum: ["main", "side"], default: "main" }
   },
   { _id: false }
 );
+
+export const COMPANY_SERVICES = [
+  {
+    name: "Web Application Development",
+    description: "Custom web platforms built with MERN/MEAN — scalable, secure, and ready for real users.",
+    icon: "globe",
+    category: "main",
+    level: 100
+  },
+  {
+    name: "Mobile App Development",
+    description: "Cross-platform iOS and Android apps with React Native and Flutter, shipped to the stores.",
+    icon: "smartphone",
+    category: "main",
+    level: 100
+  },
+  {
+    name: "Cloud & DevOps",
+    description: "AWS infrastructure, Docker, CI/CD, and Cloudflare setups that keep products fast and reliable.",
+    icon: "cloud",
+    category: "main",
+    level: 100
+  },
+  {
+    name: "API & Backend Engineering",
+    description: "High-performance APIs, payments, auth, and data pipelines designed for growth.",
+    icon: "server",
+    category: "main",
+    level: 100
+  },
+  {
+    name: "Product UI & Frontend",
+    description: "Polished product interfaces in React, Next.js, and Angular that convert and delight.",
+    icon: "palette",
+    category: "side",
+    level: 100
+  },
+  {
+    name: "Support & Iteration",
+    description: "Ongoing maintenance, monitoring, and feature delivery so your product keeps improving.",
+    icon: "shield",
+    category: "side",
+    level: 100
+  }
+];
 
 const heroSettingSchema = new mongoose.Schema(
   {
@@ -48,18 +94,7 @@ const heroSettingSchema = new mongoose.Schema(
     },
     skills: {
       type: [heroSkillSchema],
-      default: [
-        { name: "Node.js", level: 95, icon: "server", category: "main" },
-        { name: "React", level: 90, icon: "code", category: "main" },
-        { name: "MongoDB", level: 88, icon: "database", category: "main" },
-        { name: "Express", level: 92, icon: "server", category: "main" },
-        { name: "Angular", level: 80, icon: "code", category: "main" },
-        { name: "React Native", level: 85, icon: "code", category: "main" },
-        { name: "Flutter", level: 82, icon: "code", category: "main" },
-        { name: "AWS", level: 78, icon: "zap", category: "side" },
-        { name: "Cloudflare", level: 75, icon: "zap", category: "side" },
-        { name: "Docker", level: 82, icon: "database", category: "side" }
-      ]
+      default: COMPANY_SERVICES
     }
   },
   { timestamps: true }
